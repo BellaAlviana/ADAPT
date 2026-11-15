@@ -273,3 +273,4 @@ Seluruh komponen fungsional inti dan modul perkuliahan (Minggu 1 s.d. Minggu 13)
 | **Grounding Referensi (RAG)** | **Selesai** | Terdokumentasi pada `rancangan-rag.md` dan terpasang pada `UmlReferenceService.php` berlandaskan OMG UML 2.5.1, modul perkuliahan SI ITK, dan KBBI Daring dengan batas kemiripan $\ge 0.72$. |
 | **Agentic Workflow** | **Selesai** | Terdokumentasi pada `analisis-workflow-vs-agen.md` dengan *Hybrid Architecture* (pipeline workflow linier dipadukan dengan siklus ReAct terkendali `max_steps = 3` saat validator menemukan pelanggaran graf). |
 | **Guardrails & Keamanan** | **Selesai** | Terdokumentasi pada `guardrails.md` dengan 5 lapis pengamanan aktif: Input Regex Gateway, Prompt XML Boundary, Tool Directory Jail, Output XSS Sanitization, dan Human-in-the-Loop Preview Modal. |
+
