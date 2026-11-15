@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ADAPT Diagram Output Schema",
+  "description": "Kontrak data JSON terstruktur untuk keluaran engine ADAPT (Minggu 5)",
+  "type": "object",
+  "required": ["status", "dapat_ditentukan", "message"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["success", "needs_clarification", "failed"],
+      "description": "Status hasil pemrosesan teks narasi oleh engine"
+    },
+    "dapat_ditentukan": {
+      "type": "boolean",
+      "description": "True jika informasi narasi cukup untuk memetakan alur, False jika narasi ambigu, tidak lengkap, atau bukan proses bisnis"
+    },
+    "message": {
+      "type": "string",
+      "description": "Penjelasan deskriptif mengenai status pemrosesan"
+    },
+    "clarification_questions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Daftar pertanyaan klarifikasi spesifik jika status bernilai needs_clarification"
+    },
+    "data": {
+      "type": ["object", "null"],
+      "description": "Payload graf diagram jika status success; bernilai null jika needs_clarification atau failed",
+      "properties": {
+        "partitions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Daftar swimlane / partisi aktor yang bertanggung jawab"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "label", "partition", "evidence"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identifier unik node (contoh: act_1, dec_1, fork_1, node_init, node_final)"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["initial", "activity", "decision", "merge", "fork", "join", "final", "flow_final"],
+                "description": "Tipe notasi formal elemen UML Activity Diagram"
+              },
+              "label": {
+                "type": "string",
+                "description": "Frasa kata kerja aktif untuk activity; string kosong untuk decision, merge, fork, join"
+              },
+              "partition": {
+                "type": "string",
+                "description": "Nama swimlane aktor penanggung jawab aksi"
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 3,
+                "description": "Kutipan langsung dari narasi masukan yang menjadi bukti objektif keberadaan node ini"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "guard"],
+            "properties": {
+              "from": {
+                "type": "string",
+                "description": "ID node asal aliran kendali"
+              },
+              "to": {
+                "type": "string",
+                "description": "ID node tujuan aliran kendali"
+              },
+              "guard": {
+                "type": "string",
+                "description": "Kondisi percabangan bersyarat (contoh: [berkas valid]) atau string kosong jika alur biasa"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+

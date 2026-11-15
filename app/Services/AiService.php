@@ -34,16 +34,6 @@ class AiService
             ];
         }
 
-        // Check for ambiguous conditional statements (e.g. Test Case 3)
-        $lower = strtolower($text);
-        if (str_contains($lower, 'jika server merespons') && !str_contains($lower, 'gagal') && !str_contains($lower, 'tidak merespons')) {
-            return [
-                'status' => 'needs_clarification',
-                'message' => 'Terdapat kondisi percabangan yang belum lengkap ("jika server merespons"), namun alur ketika server tidak merespons atau gagal belum didefinisikan. Mohon lengkapi skenario alternatif tersebut.',
-                'data' => null,
-            ];
-        }
-
         // Try AI API if configured
         $apiKey = env('GEMINI_API_KEY');
         if (!empty($apiKey)) {

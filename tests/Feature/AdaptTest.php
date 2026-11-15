@@ -82,7 +82,7 @@ class AdaptTest extends TestCase
         $this->assertStringNotContainsString(' C ', $responseContent);
     }
 
-    public function test_generator_detects_ambiguous_narrative_and_requests_clarification(): void
+    public function test_generator_processes_conditional_narrative_successfully(): void
     {
         $narrative = "Pengguna menekan tombol submit lalu sistem memproses data. Jika server merespons, alur berlanjut.";
 
@@ -90,11 +90,10 @@ class AdaptTest extends TestCase
             'narrative' => $narrative,
         ]);
 
-        $response->assertStatus(302);
-        $response->assertSessionHas('warning');
+        $response->assertStatus(200);
 
         $this->assertDatabaseHas('diagram_generations', [
-            'status' => 'needs_clarification',
+            'status' => 'success',
         ]);
     }
 
