@@ -8,7 +8,7 @@
     <div class="dashboard-main">
         <div class="page-title-box">
             <span class="mode-pill pill-sage">MODE 01</span>
-            <h1 class="serif-page-title">Generator Activity Diagram</h1>
+            <h1 class="serif-page-title">Generator</h1>
             <p class="page-subtitle">Jelaskan narasi proses bisnis atau skenario use case untuk menghasilkan draf diagram dan berkas Draw.io.</p>
         </div>
 
@@ -77,6 +77,18 @@
                         </a>
                     </div>
                 </div>
+
+                @if (!empty($currentResult->validation_notes['rag_references']))
+                <section class="card-sage-form" aria-labelledby="generator-rag-references-title">
+                    <h3 id="generator-rag-references-title" class="serif-card-title">Rujukan yang digunakan</h3>
+                    <p class="page-subtitle">Konteks dokumen yang diambil untuk membantu menyusun diagram. Periksa kembali kecocokannya dengan narasi.</p>
+                    <ul>
+                        @foreach ($currentResult->validation_notes['rag_references'] as $reference)
+                        <li>{{ $reference['citation'] ?? 'Sumber tidak diketahui' }}</li>
+                        @endforeach
+                    </ul>
+                </section>
+                @endif
 
                 <!-- Canvas Preview with Zoom & Pan Controls -->
                 <div class="canvas-preview-card">

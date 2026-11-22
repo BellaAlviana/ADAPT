@@ -5,8 +5,7 @@ namespace App\Services;
 class UmlValidatorService
 {
     /**
-     * Multi-layered validation of Activity Diagram data against schema, KBBI grammar,
-     * and OMG UML 2.5.1 & Modul ITK SI2514022 standards.
+     * Validate Activity Diagram data against schema, project label conventions, and UML rules.
      */
     public function validate(array $diagramData): array
     {
@@ -166,19 +165,19 @@ class UmlValidatorService
                     $warnings[] = "Time Event (Jam Pasir) '{$label}' belum terhubung ke alur aktivitas manapun.";
                 }
             } elseif ($type === 'activity') {
-                // Layer 4: Active Verb Convention (KBBI & UML Standard)
+                // Layer 4: Project active-verb convention
                 $firstWord = strtolower(preg_split('/\s+/', $label)[0] ?? '');
 
                 // Check passive form berawalan 'di-' or 'ter-'
                 if ((str_starts_with($firstWord, 'di') && strlen($firstWord) > 3) ||
                     (str_starts_with($firstWord, 'ter') && strlen($firstWord) > 4)) {
-                    $warnings[] = "Aktivitas '{$label}' menggunakan kata kerja pasif ('{$firstWord}'). Sesuai kaidah KBBI dan standar UML, gunakan frasa kata kerja aktif transitif berawalan 'me-'.";
+                    $warnings[] = "Aktivitas '{$label}' menggunakan kata kerja pasif ('{$firstWord}'). Sesuai konvensi proyek ADAPT, gunakan frasa kata kerja aktif transitif berimbuhan meN-.";
                 }
 
                 // Check pure nouns that should be active verbs
                 $nounPattern = '/^(pembayaran|pemeriksaan|validasi|pencatatan|pengiriman|pemesanan|verifikasi|pembatalan|pengajuan|pendaftaran|penjadwalan|penyimpanan)$/i';
                 if (preg_match($nounPattern, $firstWord)) {
-                    $warnings[] = "Aktivitas '{$label}' menggunakan kata benda (nomina). Sesuai kaidah KBBI, gunakan frasa kata kerja aktif (contoh: 'Melakukan {$label}' atau 'Memeriksa...').";
+                    $warnings[] = "Aktivitas '{$label}' menggunakan kata benda (nomina). Sesuai konvensi proyek ADAPT, gunakan frasa kata kerja aktif (contoh: 'Melakukan {$label}' atau 'Memeriksa...').";
                 }
 
                 // Check overly generic labels

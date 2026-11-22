@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Route;
 // Beranda & Riwayat
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/history', [HomeController::class, 'history'])->name('history');
+Route::delete('/history/generations/{id}', [HomeController::class, 'destroyGeneration'])->name('history.generations.destroy');
+Route::delete('/history/audits/{id}', [HomeController::class, 'destroyAudit'])->name('history.audits.destroy');
+Route::delete('/history/generations', [HomeController::class, 'destroyAllGenerations'])->name('history.generations.clear');
+Route::delete('/history/audits', [HomeController::class, 'destroyAllAudits'])->name('history.audits.clear');
 
 // Fitur 1: Generator
 Route::prefix('generator')->name('generator.')->group(function () {

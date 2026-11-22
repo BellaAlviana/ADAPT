@@ -167,7 +167,13 @@ class DrawioXmlService
                                   str_contains($guardLower, 'no') ||
                                   str_contains($guardLower, 'habis') ||
                                   str_contains($guardLower, 'salah') ||
-                                  str_contains($guardLower, 'sebaliknya');
+                                  str_contains($guardLower, 'sebaliknya') ||
+                                  str_contains($guardLower, 'kosong') ||
+                                  str_contains($guardLower, 'ditolak') ||
+                                  str_contains($guardLower, 'penuh') ||
+                                  str_contains($guardLower, 'kurang') ||
+                                  str_contains($guardLower, 'error') ||
+                                  str_contains($guardLower, 'invalid');
                     if ($isNegative) {
                         if ($t && $t['x'] < $s['x']) {
                             $styleParams[] = "exitX=0";
@@ -280,7 +286,8 @@ class DrawioXmlService
             'initial' => 'ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;verticalLabelPosition=top;verticalAlign=bottom;labelPosition=center;align=center;fontFamily=Helvetica;fontSize=11;fontColor=#000000;',
             'final' => 'ellipse;html=1;shape=endState;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;fontFamily=Helvetica;fontSize=11;fontColor=#000000;',
             'flow_final' => 'ellipse;html=1;shape=mxgraph.sysml.flowFinal;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;fontFamily=Helvetica;fontSize=11;fontColor=#000000;',
-            'decision', 'merge' => 'rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontFamily=Helvetica;fontSize=11;',
+            'decision' => 'rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontFamily=Helvetica;fontSize=11;',
+            'merge' => 'rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;fontColor=#000000;fontFamily=Helvetica;fontSize=11;',
             'fork', 'join' => 'html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#000000;strokeColor=none;rounded=0;',
             'time_event' => 'shape=mxgraph.sysml.timeEvent;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontFamily=Helvetica;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;align=center;',
             'send_signal' => 'shape=mxgraph.sysml.sendSignal;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontFamily=Helvetica;fontSize=11;',

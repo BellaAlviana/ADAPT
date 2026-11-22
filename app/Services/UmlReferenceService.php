@@ -5,10 +5,7 @@ namespace App\Services;
 class UmlReferenceService
 {
     /**
-     * Curated knowledge base grounded on three official authorities:
-     * 1. Standar Resmi OMG UML 2.5.1 Specification (Chapter 15: Activities & Chapter 16: Actions)
-     * 2. Modul Perkuliahan: Software Design and Development (SI2514022) - Week 2: Activity Diagram, Information Systems ITK
-     * 3. Kaidah Tata Bahasa Baku Bahasa Indonesia (KBBI) & Pedoman Pembentukan Istilah
+     * Static project rules and reference metadata. Document retrieval is handled separately.
      */
     protected static array $curriculum = [
         'institution' => 'Information Systems - ITK (Institut Teknologi Kalimantan)',
@@ -22,11 +19,11 @@ class UmlReferenceService
      */
     protected static array $rules = [
         'verb_active_convention' => [
-            'authority' => 'KBBI & OMG UML 2.5.1 (Section 15.2.3.1) & Modul ITK (Slide 6 & 12)',
-            'standard' => 'Kaidah Morfologi KBBI & Konvensi Penamaan Aksi UML',
-            'section' => 'KBBI Morfologi Verba meN- & Modul ITK Slide 6 ("Activities and Action")',
+            'authority' => 'Konvensi proyek ADAPT (kebijakan label aktivitas; bukan aturan formal OMG UML)',
+            'standard' => 'Konvensi Penamaan Aktivitas ADAPT',
+            'section' => 'Aturan lokal: verba aktif berimbuhan meN- diikuti objek; sumber morfologi resmi belum dilampirkan',
             'title' => 'Kaidah Penamaan Action Node Menggunakan Kata Kerja Aktif Transitif',
-            'description' => 'Nama aktivitas (Action Node) wajib berupa frasa kata kerja aktif transitif berawalan me- (me-, mem-, men-, meng-, meny-) yang diikuti objek/sasaran aksi (contoh: "Memilih Menu", "Memverifikasi Pembayaran", "Menyiapkan Berkas"). Dilarang menggunakan kata kerja pasif (awalan di-) atau nomina murni (contoh: "Pembayaran"). Jika narasi menggunakan kalimat pasif ("Formulir diisi mahasiswa"), ubah menjadi bentuk aktif dengan subjek sebagai pemilik swimlane ("Mahasiswa") dan aksi aktif ("Mengisi Formulir").',
+            'description' => 'Kebijakan lokal ADAPT mewajibkan nama aktivitas berupa frasa verba aktif berimbuhan meN- yang diikuti objek/sasaran aksi (contoh: "Memilih Menu" dan "Memverifikasi Pembayaran"). Kebijakan ini bukan aturan formal UML; dukungan sitasi morfologi/KBBI memerlukan sumber resmi yang belum dilampirkan.',
             'recommendation' => 'Gunakan frasa kerja aktif berawalan me- yang spesifik dan jelas objek sasarannya sesuai konteks narasi.',
             'keywords' => ['aksi', 'aktivitas', 'kata kerja', 'aktif', 'pasif', 'verba', 'kbbi', 'diisi', 'diperiksa', 'disimpan', 'diajukan', 'dicatat', 'diterbitkan'],
         ],
@@ -141,9 +138,7 @@ class UmlReferenceService
     ];
 
     /**
-     * Retrieval-Augmented Generation (RAG) Mechanism:
-     * Analyzes user narrative, detects semantic features, and dynamically retrieves
-     * relevant rules, citations, and guidance from OMG UML 2.5.1, KBBI, and ITK module.
+     * Selects relevant rules from the in-code catalogue using keywords and fixed feature detectors.
      */
     public static function retrieveRelevantContext(string $narrative, array $detectedFeatures = []): array
     {
@@ -194,11 +189,11 @@ class UmlReferenceService
         $citations = [];
         $contextLines = [];
 
-        $contextLines[] = "=== DOKUMEN REFERENSI BAKU YANG DIRETRIEVE (RAG) ===";
-        $contextLines[] = "Sumber Otoritatif:";
+        $contextLines[] = "=== KATALOG ATURAN STATIS ADAPT ===";
+        $contextLines[] = "Rujukan dokumen yang tersedia:";
         $contextLines[] = "1. OMG Unified Modeling Language (OMG UML) 2.5.1 Specification (Chapter 15 & 16)";
         $contextLines[] = "2. Modul Perkuliahan SI2514022 (Software Design & Development, Information Systems ITK)";
-        $contextLines[] = "3. Kamus Besar Bahasa Indonesia (KBBI) & Tata Bahasa Baku Bahasa Indonesia";
+        $contextLines[] = "3. Konvensi aktivitas meN- adalah kebijakan lokal ADAPT; sumber resmi KBBI/morfologi belum dilampirkan.";
         $contextLines[] = "";
 
         foreach (array_keys($scoredRules) as $key) {
@@ -227,42 +222,5 @@ class UmlReferenceService
     public static function getReference(string $topic): ?array
     {
         return self::$rules[$topic] ?? null;
-    }
-
-    /**
-     * Search relevant rules based on keywords
-     */
-    public static function findRelevant(string $query): array
-    {
-        $q = strtolower($query);
-        $results = [];
-
-        foreach (self::$rules as $key => $rule) {
-            if (
-                str_contains($q, $key) ||
-                str_contains(strtolower($rule['title']), $q) ||
-                str_contains(strtolower($rule['description']), $q)
-            ) {
-                $results[$key] = $rule;
-            }
-        }
-
-        return !empty($results) ? $results : ['general' => self::$rules['verb_active_convention']];
-    }
-
-    /**
-     * Retrieve curriculum metadata
-     */
-    public static function getCurriculum(): array
-    {
-        return self::$curriculum;
-    }
-
-    /**
-     * Retrieve all rules
-     */
-    public static function getAllRules(): array
-    {
-        return self::$rules;
     }
 }

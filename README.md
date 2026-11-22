@@ -37,11 +37,15 @@ Generator digunakan untuk membuat draf Activity Diagram berdasarkan deskripsi pr
 Alur kerja:
 
 1. Pengguna memasukkan narasi proses.
-2. AI menginterpretasikan narasi menjadi struktur aktivitas.
-3. Sistem menyusun representasi data terstruktur.
-4. Validator memeriksa struktur dan aturan graf yang telah ditentukan.
-5. Dagre digunakan untuk menghitung tata letak diagram.
-6. Sistem membentuk XML yang dapat dibuka melalui diagrams.net.
+2. Sistem mengambil chunk RAG yang relevan dan katalog aturan UML lokal.
+3. Gemini 3.6 Flash dipanggil untuk semua narasi bebas, bahkan jika RAG tidak menghasilkan chunk.
+4. Gemini mengembalikan JSON dengan node, edge, partition, dan guard.
+5. Sistem menormalisasi edge ke kunci `source` dan `target`.
+6. `UmlValidatorService` memeriksa struktur dan hubungan graf.
+7. `sanitizeDiagramData()` membersihkan label, node structural, dan koneksi tidak valid.
+8. Dagre menghitung tata letak.
+9. `DrawioXmlService` membentuk XML `.drawio`.
+10. Jika API atau jaringan gagal, sistem memakai parser deterministik lokal.
 
 **Keluaran yang dirancang:**
 - Struktur diagram terorganisasi.
@@ -82,22 +86,25 @@ Temuan AI merupakan rekomendasi yang perlu diperiksa pengguna, bukan sertifikasi
 Narasi Proses
       |
       v
-Interpretasi AI
+Chunk RAG + Katalog UML
       |
       v
-Struktur JSON
+Gemini 3.6 Flash atau Parser Deterministik
       |
       v
-Validasi Skema dan Graf
+Struktur JSON (source dan target)
       |
       v
-Dagre Layout
+Validasi UML dan Sanitasi Struktur
       |
       v
-Pembentukan XML
+Layout Dagre + Ukuran Fork/Join/Merge
       |
       v
-Pratinjau dan Hasil Diagram
+Pembentukan XML Draw.io
+      |
+      v
+Pratinjau SVG dan Unduhan .drawio
 ```
 
 ### 4.2 Alur Auditor
@@ -131,12 +138,13 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 | Komponen | Tanggung Jawab |
 |---|---|
 | AI Service | Mengelola pemanggilan model untuk interpretasi narasi dan analisis gambar |
-| UML Reference Service | Menyediakan aturan atau referensi UML yang tersedia dalam implementasi |
+| RAG Retriever + Gemini Embedding | Mengambil chunk dokumen relevan melalui cosine similarity |
+| UML Reference Service | Menyediakan katalog aturan UML dan konvensi lokal ADAPT |
 | UML Validator Service | Memeriksa struktur graf dan aturan UML yang telah didefinisikan |
-| JSON Schema Validation | Memeriksa kesesuaian struktur data dengan skema |
-| Dagre Layout Engine | Menghitung tata letak node dan edge |
+| Sanitizer | Membersihkan label, node structural, dan edge tidak valid |
+| Dagre Layout Engine | Menghitung tata letak node, edge, fork, join, dan merge |
 | XML Generator | Membentuk XML diagrams.net dari struktur diagram |
-| Output Validation | Memeriksa keluaran sebelum digunakan atau ditampilkan |
+| XML Validator | Memeriksa XML hasil sebelum disimpan dan ditampilkan |
 
 **Catatan:** Tabel ini menjelaskan pembagian tanggung jawab komponen. Keberadaan suatu komponen tidak otomatis berarti komponen tersebut merupakan tool calling yang dapat dipanggil langsung oleh model.
 
@@ -147,19 +155,19 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 - **Bahasa Pemrograman:** PHP 8.2+ dan JavaScript (ES6+).
 - **Framework Backend:** Laravel 12.0 (arsitektur MVC).
 - **Model AI:** 
-  - **Google Gemini 1.5 Flash (`gemini-1.5-flash`)** via Google AI Studio / Gemini REST API (untuk Text-to-Diagram Generator dan Multimodal Vision Auditor).
+  - **Google Gemini 3.6 Flash (`gemini-3.6-flash`)** via Google AI Studio / Gemini REST API (untuk Text-to-Diagram Generator dan Multimodal Vision Auditor; dapat diubah melalui `GEMINI_MODEL`).
   - **Smart Deterministic NLP & Rule-Based Parser** di backend PHP (sebagai *fallback engine* lokal tanpa ketergantungan API).
-  - **Embedding/vector search:** belum terintegrasi pada aplikasi. Model embedding harus dipilih dan diverifikasi kembali saat implementasi RAG.
+  - **Embedding/vector search:** Gemini Embedding (`gemini-embedding-001`) dengan cosine similarity pada SQLite; digunakan untuk mengambil rujukan pada jalur Auditor.
 - **Frontend & Styling:** Blade Templating, Tailwind CSS v4, dan Axios HTTP Client.
 - **Graph Layout Engine:** Algoritma penataan graf berarah hierarkis (Dagre) untuk penempatan koordinat 2D node dan edge.
 - **Format Keluaran Diagram:** XML diagrams.net (`.drawio`) berstandar `mxGraphModel` serta pratinjau visual SVG.
-- **Validasi & Verifikasi:** JSON Schema (Draft-07), *Deterministic Topological Graph Validator* PHP, dan *KBBI Morphological Active Verb Synthesizer*.
+- **Validasi & Verifikasi:** `UmlValidatorService`, sanitasi PHP deterministik, parser XML, dan heuristik verba aktif sesuai konvensi ADAPT.
 
 ### Referensi Utama
 
 - Object Management Group. (2017). *OMG Unified Modeling Language (OMG UML), Version 2.5.1*. Bagian 15: *Activities*.
 - Object Management Group. (2018). *UML 2.5.1 Diagram Interchange Metamodel (UMLDI)*.
-- Badan Pengembangan dan Pembinaan Bahasa. (2023). *Pedoman Morfologi Verba Bahasa Indonesia & KBBI Daring*. Kemendikbudristek.
+- Konvensi penamaan aktivitas aktif berimbuhan meN- merupakan kebijakan lokal ADAPT; sumber kebahasaan resmi belum tersedia untuk sitasi.
 - JGraph Ltd. (2023). *diagrams.net (Draw.io) XML Schema Specification*.
 - Modul Perkuliahan: *Kapita Selekta AI Engineering*, Program Studi Sistem Informasi, Institut Teknologi Kalimantan (ITK), Semester Ganjil 2026/2027.
 
@@ -170,7 +178,7 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 - **Composer:** Versi 2.5 atau lebih baru.
 - **Node.js & NPM:** Node.js v18+ dan NPM v9+.
 - **Database:** SQLite (otomatis dibuat pada `database/database.sqlite`).
-- **API Key:** Google AI Studio / Gemini API Key (opsional jika ingin menggunakan inferensi LLM; sistem memiliki fallback cerdas lokal jika key tidak diisi).
+- **API Key:** Gemini API Key opsional untuk inferensi model; diperlukan untuk embedding dan jalur RAG. Tanpa key, aplikasi memakai fallback deterministik lokal.
 
 ### Konfigurasi API Key
 Salin berkas template lingkungan dan atur API key Anda:
@@ -179,9 +187,31 @@ cp .env.example .env
 ```
 Buka file `.env` dan tambahkan kunci Gemini Anda:
 ```dotenv
-GEMINI_API_KEY=AIzaSy...your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.6-flash
 ```
 > **Penting:** File `.env` sudah terdaftar di `.gitignore` dan tidak boleh diunggah ke repositori publik.
+
+### Menyiapkan RAG untuk Generator dan Auditor
+Generator dan Auditor memakai embedding/retriever dokumen yang sama. Generator memasukkan chunk terambil ke prompt pembuatan diagram dan menyimpan sitasi chunk yang dipakai; Auditor meminta bukti chunk untuk setiap temuan. `GEMINI_API_KEY` dan dokumen yang sudah diindeks dibutuhkan agar jalur RAG berjalan; tanpa sumber relevan, Generator memakai fallback deterministik dan Auditor meminta klarifikasi. Pengindeksan memakai Gemini Embedding; teks dokumen dikirim ke Google hanya saat perintah indeks dijalankan. Jangan indeks dokumen yang tidak boleh diproses oleh layanan tersebut.
+
+1. Pasang dependensi ekstraksi/OCR lokal: `python -m pip install -r tools/rag/requirements.txt`.
+2. Ekstrak dokumen; halaman PDF tanpa text layer diproses OCR lokal:
+   ```powershell
+   python tools/rag/prepare_sources.py "C:\path\Modul ajar Activity Diagram.pdf" "C:\path\Modul ajar Activity Diagram 2.pdf" "C:\path\OMG UML 2.5.1.pdf"
+   ```
+   Untuk OMG UML, skrip membatasi ekstraksi pada bab *Activities* dan bagian notasi *Actions* yang relevan. Hasil teks disimpan di `storage/app/private/rag/sources/` dan tidak masuk Git.
+3. Jalankan migrasi, lalu indeks setiap hasil ekstraksi:
+   ```powershell
+   php artisan migrate
+   php artisan rag:index-directory mahasiswa
+   php artisan rag:index storage/app/private/rag/sources/Modul_ajar_Activity_Diagram.txt --title="Modul Ajar Activity Diagram" --key=modul-activity
+   php artisan rag:index storage/app/private/rag/sources/Modul_ajar_Activity_Diagram_2.txt --title="Modul Ajar Activity Diagram 2" --key=modul-activity-2
+   php artisan rag:index storage/app/private/rag/sources/OMG_UML_2.5.1.txt --title="OMG UML 2.5.1" --key=omg-uml-2-5-1
+   ```
+   Perintah folder mengindeks semua berkas Markdown secara rekursif, termasuk modul mingguan dan lampiran mahasiswa. Jalankan tiap perintah sumber PDF yang memang berhak dipakai; jangan mengindeks sumber yang belum mendapat izin.
+
+Generator tetap menjalankan validator struktur setelah model menghasilkan diagram. Sitasi dibentuk dari metadata chunk; skor minimum `0.42` hanya nilai awal dan perlu dikalibrasi dengan set pertanyaan uji, termasuk kasus tanpa jawaban di sumber. Materi yang tersedia belum menjadi sumber kebahasaan KBBI atau aturan imbuhan meN-; aturan meN- tetap konvensi lokal ADAPT sampai sumber morfologi resmi ditambahkan.
 
 ### Cara Menjalankan Aplikasi
 1. **Kloning Repositori:**
@@ -231,7 +261,7 @@ GEMINI_API_KEY=AIzaSy...your_gemini_api_key_here
 2. Unggah gambar Activity Diagram yang ingin dievaluasi (format PNG/JPG).
 3. Masukkan narasi atau skenario proses acuan pada kolom teks.
 4. Klik tombol **"Jalankan Audit"**.
-5. Sistem menyajikan tabel temuan diagnostik (*findings*), lokasi node, bukti ketidaksesuaian, sitasi klausul OMG UML / KBBI, dan rekomendasi perbaikan.
+5. Sistem menyajikan tabel temuan diagnostik (*findings*), lokasi node, bukti ketidaksesuaian, sitasi dari dokumen yang terindeks, dan rekomendasi perbaikan.
 6. Pengguna dapat meninjau rekomendasi dan mengunduh diagram hasil revisi.
 
 ## 9. Status dan Pengujian Sistem
@@ -247,12 +277,14 @@ Seluruh pengujian otomatis dapat dijalankan melalui berkas `tests/run_all_featur
 
 ## 10. Keamanan dan Batasan Sistem
 
-ADAPt menerapkan pengamanan berlapis (*Defense-in-Depth*) melalui lima lapis:
-1. **Lapis 1 (Input Gateway):** Validasi panjang teks (20–10.000 karakter) dan regex penyaring payload injeksi/skrip berbahaya.
-2. **Lapis 2 (Prompt Constraints):** Isolasi teks masukan menggunakan tag XML `<user_narrative>` dan batasan peran sempit anti-halusinasi.
-3. **Lapis 3 (Access Control):** Isolasi direktori lokal (*jail directory*) pada tool `retrieve_uml_rules` dan penolakan path traversal (`..`).
-4. **Lapis 4 (Output Validation Gate):** Validasi skema JSON (Draft-07), penolakan format bebas, serta sanitasi entitas XML (`strip_tags` dan `htmlspecialchars`) untuk mencegah XSS.
-5. **Lapis 5 (Human-in-the-Loop):** Pratinjau interaktif diagram SVG dan tombol persetujuan eksplisit sebelum mengunduh berkas fisik `.drawio`.
+ADAPt menerapkan pengamanan berlapis melalui:
+1. **Validasi input:** panjang narasi dan format/ukuran gambar divalidasi Laravel.
+2. **Batasan prompt:** narasi dan dokumen rujukan diperlakukan sebagai data, bukan instruksi sistem.
+3. **Grounding:** temuan Auditor memerlukan ID chunk yang benar-benar ditemukan oleh retriever.
+4. **Validasi output:** edge dinormalisasi, JSON diperiksa ulang, dan UML divalidasi deterministik.
+5. **Sanitasi struktur:** label, node structural, dan koneksi tidak valid dibersihkan.
+6. **Validasi XML:** berkas `.drawio` diperiksa sebelum disajikan atau disimpan.
+7. **Human-in-the-loop:** pengguna meninjau hasil, mengunduh revisi, dan menghapus riwayat secara eksplisit.
 
 ### Batasan Sistem
 - AI dapat menghasilkan interpretasi yang tidak sesuai dengan maksud narasi jika deskripsi pengguna terlalu ambigu.
@@ -266,11 +298,11 @@ Seluruh komponen fungsional inti dan modul perkuliahan (Minggu 1 s.d. Minggu 13)
 
 | Fitur / Komponen | Status | Catatan & Bukti Implementasi |
 |---|:---:|---|
-| **Generator (Text-to-Diagram)** | **Selesai** | Mengubah narasi proses bisnis menjadi draf Activity Diagram berstruktur JSON, mematuhi kaidah kata kerja aktif KBBI, dan terbukti lolos pengujian benchmark alur manufaktur, pembayaran, dan akademik. |
-| **Auditor (Multimodal Vision)** | **Selesai** | Memeriksa gambar diagram terhadap narasi acuan menggunakan Gemini 1.5 Flash Vision dan *dual-channel deterministic audit engine*, menghasilkan temuan audit (*findings*) beserta rekomendasi perbaikan. |
+| **Generator (Text-to-Diagram)** | **Selesai** | Mengubah narasi proses bisnis menjadi draf Activity Diagram berstruktur JSON dan menerapkan konvensi kata kerja aktif ADAPT; sumber morfologi resmi untuk sitasi belum dilampirkan. |
+| **Auditor (Multimodal Vision)** | **Selesai** | Memeriksa gambar diagram terhadap narasi acuan menggunakan Gemini 3.6 Flash Vision dan audit berbasis sumber, menghasilkan temuan audit (*findings*) beserta rekomendasi perbaikan. |
 | **Validasi Graf Topologi** | **Selesai** | Terpasang pada `UmlValidatorService.php` (mengecek keabsahan Initial Node, Activity Final Node, node terisolasi, guard condition pada Decision Node, serta sinkronisasi Fork/Join). |
 | **Pembentukan XML diagrams.net** | **Selesai** | Terpasang pada `DrawioXmlService.php` dan `GraphLayoutService.php` menggunakan kalkulasi koordinat visual Dagre; berkas XML valid dan dapat langsung dibuka di diagrams.net. |
-| **Grounding Referensi** | **Parsial** | `UmlReferenceService.php` menyediakan aturan statis dan pencocokan pola/kata kunci; konteksnya dipakai pada jalur Generator Gemini. Embedding, vector database, threshold kemiripan 0.72, retrieval potongan dokumen, dan integrasi retrieval dinamis pada Auditor belum terimplementasi/terverifikasi. `rancangan-rag.md` adalah dokumen rancangan, bukan bukti fitur selesai. |
+| **Grounding Referensi** | **Tersedia setelah indeks sumber dibuat** | `UmlReferenceService.php` tetap menyediakan katalog aturan lokal; Generator dan Auditor mengambil chunk dokumen terindeks melalui Gemini Embedding dan cosine similarity SQLite. Dokumen memerlukan ekstraksi dan pengindeksan lokal. |
 | **Agentic Workflow** | **Selesai** | Terdokumentasi pada `analisis-workflow-vs-agen.md` dengan *Hybrid Architecture* (pipeline workflow linier dipadukan dengan siklus ReAct terkendali `max_steps = 3` saat validator menemukan pelanggaran graf). |
 | **Guardrails & Keamanan** | **Selesai** | Terdokumentasi pada `guardrails.md` dengan 5 lapis pengamanan aktif: Input Regex Gateway, Prompt XML Boundary, Tool Directory Jail, Output XSS Sanitization, dan Human-in-the-Loop Preview Modal. |
 

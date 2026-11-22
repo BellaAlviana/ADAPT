@@ -6,10 +6,13 @@ use App\Models\DiagramGeneration;
 use App\Models\DiagramAudit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdaptTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_home_page_loads_successfully(): void
     {
         $response = $this->get('/');
@@ -159,12 +162,13 @@ NARRATIVE;
     {
         $response = $this->get('/auditor');
         $response->assertStatus(200);
-        $response->assertSee('Dual-Channel Logic Auditor');
+        $response->assertSee('Logic Auditor');
         $response->assertDontSee('Dokumen Rujukan Audit');
     }
 
     public function test_auditor_inspects_diagram_and_enforces_active_verbs(): void
     {
+        config(['services.gemini.key' => null]);
         $fakeImage = UploadedFile::fake()->image('activity_diagram.png', 800, 600);
         $narrative = "Pelanggan memilih menu dan melakukan pembayaran. Sistem memeriksa status pembayaran. Jika berhasil, pesanan diteruskan ke dapur. Jika gagal, pesanan dibatalkan.";
 
@@ -175,8 +179,7 @@ NARRATIVE;
 
         $response->assertStatus(200);
         $response->assertSee('Laporan Hasil Pemeriksaan Diagram');
-        $response->assertSee('OMG UML 2.5.1');
-        $response->assertSee('Modul ITK SI2514022');
+        $response->assertSee('KBBI');
 
         $this->assertDatabaseHas('diagram_audits', [
             'status' => 'success',
@@ -262,5 +265,48 @@ NARRATIVE;
         // Outgoing branches must have guards
         $this->assertStringContainsString('uang tunai cukup', $latest->xml_content);
         $this->assertStringContainsString('uang tunai tidak cukup', $latest->xml_content);
+    }
+
+    public function test_history_supports_deleting_individual_and_all_records(): void
+    {
+        Storage::fake('public');
+
+        $generation = DiagramGeneration::create([
+            'narrative' => 'Pelanggan membuat pesanan.',
+            'status' => 'success',
+            'diagram_data' => ['nodes' => [], 'edges' => [], 'partitions' => []],
+        ]);
+        Storage::disk('public')->put('uploads/diagrams/test.png', 'image');
+        $audit = DiagramAudit::create([
+            'image_path' => 'uploads/diagrams/test.png',
+            'narrative' => 'Sistem memeriksa pesanan.',
+            'status' => 'success',
+            'findings' => [],
+        ]);
+
+        $this->delete(route('history.generations.destroy', $generation->id))
+            ->assertRedirect();
+        $this->assertDatabaseMissing('diagram_generations', ['id' => $generation->id]);
+
+        $this->delete(route('history.audits.destroy', $audit->id))
+            ->assertRedirect();
+        $this->assertDatabaseMissing('diagram_audits', ['id' => $audit->id]);
+        Storage::disk('public')->assertMissing('uploads/diagrams/test.png');
+
+        DiagramGeneration::create([
+            'narrative' => 'Sistem mencetak laporan.',
+            'status' => 'success',
+        ]);
+        DiagramAudit::create([
+            'image_path' => 'uploads/diagrams/other.png',
+            'narrative' => 'Sistem memvalidasi laporan.',
+            'status' => 'success',
+        ]);
+
+        $this->delete(route('history.generations.clear'))->assertRedirect();
+        $this->delete(route('history.audits.clear'))->assertRedirect();
+
+        $this->assertDatabaseCount('diagram_generations', 0);
+        $this->assertDatabaseCount('diagram_audits', 0);
     }
 }

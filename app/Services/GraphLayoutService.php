@@ -27,8 +27,9 @@ class GraphLayoutService
             case 'flow_final':
                 return ['width' => 28, 'height' => 28];
             case 'decision':
+                return ['width' => 50, 'height' => 50];
             case 'merge':
-                return ['width' => 44, 'height' => 44];
+                return ['width' => 36, 'height' => 36];
             case 'fork':
             case 'join':
                 return ['width' => 160, 'height' => 8];
@@ -272,31 +273,28 @@ class GraphLayoutService
             $h = $dim['height'];
 
             if ($type === 'fork') {
-                // If fork splits into multiple swimlanes, span across the swimlanes involved
                 $targets = $adj[$id] ?? [];
                 $targetCenters = [];
                 foreach ($targets as $tId) {
-                    $tPart = $nodesById[$tId]['partition'] ?? $pName;
-                    if (isset($partitions[$tPart])) {
-                        $targetCenters[] = $partitions[$tPart]['x'] + ($partitions[$tPart]['width'] / 2);
+                    $targetNode = $nodesById[$tId] ?? null;
+                    $targetPartition = $targetNode['partition'] ?? $pName;
+                    if (isset($partitions[$targetPartition])) {
+                        $targetCenter = $partitions[$targetPartition]['x'] + ($partitions[$targetPartition]['width'] / 2);
+                        $targetCenters[] = $targetCenter;
                     }
                 }
-                $laneCx = $lane['x'] + ($lane['width'] / 2);
-                $targetCenters[] = $laneCx;
-
-                if (count($targetCenters) >= 2 && (max($targetCenters) - min($targetCenters) > 40)) {
-                    $minCx = min($targetCenters);
-                    $maxCx = max($targetCenters);
-                    $w = ($maxCx - $minCx) + 120;
+                if ($targetCenters !== []) {
+                    $minX = min($targetCenters) - 35;
+                    $maxX = max($targetCenters) + 35;
+                    $w = max(140, $maxX - $minX);
                     $h = 8;
-                    $x = $minCx - 60;
+                    $x = $minX;
                 } else {
-                    $w = 160;
+                    $w = 140;
                     $h = 8;
-                    $x = $lane['x'] + ($lane['width'] / 2) - ($w / 2);
+                    $x = $lane['x'] + ($lane['width'] / 2) - 70;
                 }
             } elseif ($type === 'join') {
-                // If join synchronizes multiple swimlanes, span across the swimlanes involved
                 $sources = [];
                 foreach ($adj as $uId => $children) {
                     if (in_array($id, $children)) {
@@ -305,24 +303,22 @@ class GraphLayoutService
                 }
                 $sourceCenters = [];
                 foreach ($sources as $sId) {
-                    $sPart = $nodesById[$sId]['partition'] ?? $pName;
-                    if (isset($partitions[$sPart])) {
-                        $sourceCenters[] = $partitions[$sPart]['x'] + ($partitions[$sPart]['width'] / 2);
+                    $sourceNode = $nodesById[$sId] ?? null;
+                    $sourcePartition = $sourceNode['partition'] ?? $pName;
+                    if (isset($partitions[$sourcePartition])) {
+                        $sourceCenters[] = $partitions[$sourcePartition]['x'] + ($partitions[$sourcePartition]['width'] / 2);
                     }
                 }
-                $laneCx = $lane['x'] + ($lane['width'] / 2);
-                $sourceCenters[] = $laneCx;
-
-                if (count($sourceCenters) >= 2 && (max($sourceCenters) - min($sourceCenters) > 40)) {
-                    $minCx = min($sourceCenters);
-                    $maxCx = max($sourceCenters);
-                    $w = ($maxCx - $minCx) + 120;
+                if ($sourceCenters !== []) {
+                    $minX = min($sourceCenters) - 35;
+                    $maxX = max($sourceCenters) + 35;
+                    $w = max(140, $maxX - $minX);
                     $h = 8;
-                    $x = $minCx - 60;
+                    $x = $minX;
                 } else {
-                    $w = 160;
+                    $w = 140;
                     $h = 8;
-                    $x = $lane['x'] + ($lane['width'] / 2) - ($w / 2);
+                    $x = $lane['x'] + ($lane['width'] / 2) - 70;
                 }
             }
 

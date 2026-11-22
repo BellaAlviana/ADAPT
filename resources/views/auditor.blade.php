@@ -8,7 +8,7 @@
     <div class="dashboard-main">
         <div class="page-title-box">
             <span class="mode-pill pill-terracotta">MODE 02</span>
-            <h1 class="serif-page-title">Dual-Channel Logic Auditor</h1>
+            <h1 class="serif-page-title">Logic Auditor</h1>
             <p class="page-subtitle">Unggah gambar Activity Diagram dan masukkan narasi proses acuan untuk mengaudit kesesuaian logika dan notasi baku UML.</p>
         </div>
 
@@ -99,14 +99,13 @@
                     <div>
                         <div class="status-chip chip-success">✓ Pemeriksaan Selesai</div>
                         <h2 class="serif-card-title">Laporan Hasil Pemeriksaan Diagram</h2>
-                        <p class="result-sub">Temuan diidentifikasi berdasarkan komparasi gambar diagram, narasi, <strong>Modul ITK SI2514022 (Week 2: Activity Diagram)</strong>, dan standar <strong>OMG UML 2.5.1</strong>.</p>
                     </div>
 
                     @if (!empty($currentAudit->revised_xml_content))
                     <div class="result-btn-wrap">
                         <a href="{{ route('auditor.download', $currentAudit->id) }}" class="pill-btn-action btn-terracotta">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            <span>Unduh XML Revisi (.drawio)</span>
+                            <span>Unduh XML</span>
                         </a>
                     </div>
                     @endif
@@ -116,7 +115,7 @@
                 <div class="findings-wrapper">
                     <div class="findings-top">
                         <h3 class="serif-sub-title">Daftar Rekomendasi & Sitasi Aturan</h3>
-                        <span class="count-badge">{{ count($currentAudit->findings ?? []) }} Butir Temuan</span>
+                        <span class="count-badge">{{ count($currentAudit->findings ?? []) }} Temuan</span>
                     </div>
 
                     @if (!empty($currentAudit->findings))
@@ -139,7 +138,7 @@
                                     <div class="citation-callout">
                                         <div class="citation-header">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                                            <span>Rujukan Resmi (RAG Grounding):</span>
+                                            <span>Rujukan Resmi:</span>
                                         </div>
                                         <p class="citation-content">{{ $f['rule_citation'] }}</p>
                                     </div>
@@ -165,8 +164,7 @@
                 <div class="canvas-preview-card" style="margin-top: 28px;">
                     <div class="canvas-toolbar">
                         <div class="canvas-title-group">
-                            <span class="canvas-title">Visualisasi Diagram Hasil Revisi (Draw.io Clean White Format)</span>
-                            <span class="canvas-note">Skala otomatis pas layar. Gunakan tombol zoom untuk memperbesar/memperkecil atau geser (drag).</span>
+                            <span class="canvas-title">Visualisasi Diagram</span>
                         </div>
                         <div class="canvas-zoom-controls">
                             <button type="button" class="btn-zoom" onclick="changeAuditZoom(-0.15)" title="Perkecil (Zoom Out)">

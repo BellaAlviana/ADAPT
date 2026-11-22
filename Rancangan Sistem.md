@@ -73,23 +73,59 @@ Saat memeriksa diagram, sistem mencari potongan dokumen yang berkaitan dengan ma
 [x] Tidak ada data pribadi orang sungguhan di dalamnya
 [ ] Sedikitnya enam pertanyaan uji saya terjawab oleh kumpulan ini
 
+**Arsitektur Pipeline**
+```text
+Narasi / Gambar
+       |
+       v
+RAG + Katalog Aturan
+       |
+       v
+Gemini 3.6 Flash / Gemini Vision
+       |
+       v
+JSON Node dan Edge
+       |
+       v
+Normalisasi source/target
+       |
+       v
+UmlValidatorService
+       |
+       v
+sanitizeDiagramData()
+       |
+       v
+GraphLayoutService / Dagre
+       |
+       v
+DrawioXmlService
+       |
+       v
+Pratinjau SVG / Unduhan XML
+```
+
 ## 5. Rencana Pengujian
 **Satu Keberhasilan:**
 
 **Input**
-Pelanggan memilih menu dan melakukan pembayaran. Sistem memeriksa hasil pembayaran. Pembayaran hanya memiliki dua kemungkinan hasil, yaitu berhasil atau gagal. Jika pembayaran berhasil, sistem meneruskan pesanan kepada koki untuk dimasak. Jika pembayaran gagal, sistem membatalkan pesanan.
 
-**Hasil acuan yang diharapkan**
-- Aktivitas ditempatkan pada peran yang sesuai.
-- Ada Decision Node setelah pemeriksaan pembayaran.
-- Kedua cabang memiliki guard [pembayaran berhasil] dan [pembayaran gagal].
-- Kedua kondisi mencakup dua kemungkinan yang telah didefinisikan dan tidak tumpang tindih.
-- XML dapat diparse dan berkas yang dihasilkan dapat dibuka di diagrams.net setelah kompatibilitasnya diuji.
+Pelanggan memilih menu dan melakukan pembayaran. Sistem memeriksa hasil pembayaran. Jika pembayaran berhasil, sistem meneruskan pesanan kepada koki untuk dimasak. Jika pembayaran gagal, sistem membatalkan pesanan.
 
-**Satu Kegagalan:**
+**Hasil yang diharapkan**
+
+- aksi majemuk dipisahkan menjadi dua node;
+- pemeriksaan pembayaran menghasilkan Decision;
+- guard berhasil dan gagal bersifat lepas;
+- pengiriman dan pemasakan menjadi dua node antar-swimlane;
+- kedua cabang disatukan dengan Merge sebelum Final;
+- XML dapat dibuka di diagrams.net.
+
+### Kegagalan yang perlu diperiksa
 
 **Input**
-Sistem memvalidasi tiket masuk. Setelah tiket dinyatakan valid, sistem secara bersamaan mencatat waktu kedatangan pengunjung dan memperbarui log kunjungan. Setelah kedua proses tersebut selesai, sistem mempersilakan pengunjung masuk.
+
+Sistem memvalidasi tiket masuk. Setelah tiket valid, sistem mencatat kedatangan dan memperbarui log secara bersamaan. Setelah kedua proses selesai, sistem mempersilakan pengunjung masuk.
 
 **Hasil acuan yang diharapkan**
 - Alur validasi mendahului proses paralel.

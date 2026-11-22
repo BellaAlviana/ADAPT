@@ -8,104 +8,207 @@
     <div class="dashboard-main">
         <div class="page-title-box">
             <h1 class="serif-page-title">Riwayat Penggunaan AI</h1>
+            <p class="page-desc">Pilih kategori riwayat di bawah ini untuk membuka daftar draf perancangan atau pemeriksaan diagram.</p>
         </div>
 
-        <!-- Section: Riwayat Generator -->
-        <section class="history-block">
-            <div class="history-block-head">
-                <div class="card-top-icon icon-sage" style="width: 32px; height: 32px; font-size: 13px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="serif-sub-title">Riwayat Perancangan (Generator)</h2>
-                    <p class="history-sub-text">Draf Activity Diagram yang dihasilkan dari narasi teks.</p>
-                </div>
-            </div>
-
-            @if ($generations && $generations->count() > 0)
-                <div class="history-cards-list">
-                    @foreach ($generations as $gen)
-                    <div class="history-item-card">
-                        <div class="item-card-header">
-                            <span class="status-chip {{ $gen->status === 'success' ? 'chip-success' : 'chip-warning' }}">
-                                {{ $gen->status === 'success' ? '✓ Berhasil Disusun' : 'Perlu Klarifikasi' }}
-                            </span>
-                            <span class="item-date">{{ $gen->created_at->format('d M Y, H:i') }}</span>
+        <div class="history-accordion-group">
+            <!-- Accordion: Riwayat Generator -->
+            <details class="history-accordion" id="accordion-generator" {{ request()->has('gen_page') ? 'open' : '' }}>
+                <summary class="history-accordion-header">
+                    <div class="accordion-header-left">
+                        <div class="card-top-icon icon-sage" style="width: 38px; height: 38px; border-radius: 10px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
                         </div>
-
-                        <p class="item-narrative">{{ Str::limit($gen->narrative, 140) }}</p>
-
-                        <div class="item-actions">
-                            <a href="{{ route('generator.show', $gen->id) }}" class="btn-item-open">
-                                <span>Buka Diagram</span>
-                                <span>→</span>
-                            </a>
-                            @if ($gen->status === 'success' && $gen->xml_content)
-                            <a href="{{ route('generator.download', $gen->id) }}" class="btn-item-download">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                <span>Unduh .drawio</span>
-                            </a>
-                            @endif
+                        <div class="accordion-title-wrap">
+                            <div class="accordion-title-row">
+                                <h2 class="serif-sub-title">Riwayat Perancangan (Generator)</h2>
+                            </div>
+                            <p class="accordion-hint">Klik untuk menampilkan daftar draf pembuatan diagram dari teks</p>
                         </div>
                     </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="empty-state-box">
-                    <p>Belum ada riwayat perancangan diagram. Silakan coba membuat diagram di halaman Generator.</p>
-                </div>
-            @endif
-        </section>
+                    <div class="accordion-chevron">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </summary>
 
-        <!-- Section: Riwayat Auditor -->
-        <section class="history-block" style="margin-top: 36px;">
-            <div class="history-block-head">
-                <div class="card-top-icon icon-terracotta" style="width: 32px; height: 32px; font-size: 13px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11.5" cy="14.5" r="2.5"></circle>
-                        <path d="m13.3 16.3 2.2 2.2"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="serif-sub-title">Riwayat Pemeriksaan (Auditor)</h2>
-                    <p class="history-sub-text">Hasil audit gambar diagram dan rekomendasi perbaikan.</p>
-                </div>
-            </div>
+                <div class="history-accordion-body">
+                    @if ($generations && $generations->count() > 0)
+                        <div class="history-clear-bar">
+                            <span class="history-clear-label">{{ $generations->total() }} riwayat tersimpan</span>
+                            <form action="{{ route('history.generations.clear') }}" method="POST"
+                                  onsubmit="return confirm('Hapus seluruh riwayat perancangan? Tindakan ini tidak dapat dibatalkan.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-history-delete">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6l-1 14H6L5 6"></path>
+                                        <path d="M8 6V4h8v2"></path>
+                                    </svg>
+                                    <span>Hapus Semua</span>
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                    @if ($generations && $generations->count() > 0)
+                        <div class="history-cards-list">
+                            @foreach ($generations as $gen)
+                            <div class="history-item-card">
+                                <div class="item-card-header">
+                                    <span class="status-chip {{ $gen->status === 'success' ? 'chip-success' : 'chip-warning' }}">
+                                        {{ $gen->status === 'success' ? '✓ Berhasil Disusun' : 'Perlu Klarifikasi' }}
+                                    </span>
+                                    <span class="item-date">{{ $gen->created_at->format('d M Y, H:i') }}</span>
+                                </div>
 
-            @if ($audits && $audits->count() > 0)
-                <div class="history-cards-list">
-                    @foreach ($audits as $audit)
-                    <div class="history-item-card">
-                        <div class="item-card-header">
-                            <span class="status-chip chip-success">✓ Selesai Diaudit</span>
-                            <span class="item-date">{{ $audit->created_at->format('d M Y, H:i') }}</span>
+                                <p class="item-narrative">{{ Str::limit($gen->narrative, 140) }}</p>
+
+                                <div class="item-actions">
+                                    <a href="{{ route('generator.show', $gen->id) }}" class="btn-item-open">
+                                        <span>Buka Diagram</span>
+                                        <span>→</span>
+                                    </a>
+                                    @if ($gen->status === 'success' && $gen->xml_content)
+                                    <a href="{{ route('generator.download', $gen->id) }}" class="btn-item-download">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        <span>Unduh .drawio</span>
+                                    </a>
+                                    @endif
+                                    <form action="{{ route('history.generations.destroy', $gen->id) }}" method="POST" class="form-item-delete"
+                                          onsubmit="return confirm('Hapus riwayat perancangan ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-item-delete" title="Hapus riwayat ini" aria-label="Hapus riwayat perancangan">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6l-1 14H6L5 6"></path>
+                                                <path d="M9 6V4h6v2"></path>
+                                            </svg>
+                                            <span>Hapus</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            @endforeach
                         </div>
 
-                        <p class="item-narrative">{{ Str::limit($audit->narrative, 140) }}</p>
+                        @if ($generations->hasPages())
+                        <div class="history-pagination">
+                            {{ $generations->appends(['audit_page' => request('audit_page')])->links() }}
+                        </div>
+                        @endif
+                    @else
+                        <div class="empty-state-box">
+                            <p>Belum ada riwayat perancangan diagram. Silakan coba membuat diagram di halaman Generator.</p>
+                        </div>
+                    @endif
+                </div>
+            </details>
 
-                        <div class="item-actions">
-                            <a href="{{ route('auditor.show', $audit->id) }}" class="btn-item-open">
-                                <span>Buka Laporan Audit</span>
-                                <span>→</span>
-                            </a>
-                            @if ($audit->revised_xml_content)
-                            <a href="{{ route('auditor.download', $audit->id) }}" class="btn-item-download">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                <span>Unduh Revisi .drawio</span>
-                            </a>
-                            @endif
+            <!-- Accordion: Riwayat Auditor -->
+            <details class="history-accordion" id="accordion-auditor" {{ request()->has('audit_page') ? 'open' : '' }}>
+                <summary class="history-accordion-header">
+                    <div class="accordion-header-left">
+                        <div class="card-top-icon icon-terracotta" style="width: 38px; height: 38px; border-radius: 10px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11.5" cy="14.5" r="2.5"></circle>
+                                <path d="m13.3 16.3 2.2 2.2"></path>
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            </svg>
+                        </div>
+                        <div class="accordion-title-wrap">
+                            <div class="accordion-title-row">
+                                <h2 class="serif-sub-title">Riwayat Pemeriksaan (Auditor)</h2>
+                            </div>
+                            <p class="accordion-hint">Klik untuk melihat riwayat audit gambar diagram dan rekomendasi perbaikan</p>
                         </div>
                     </div>
-                    @endforeach
+                    <div class="accordion-chevron">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </summary>
+
+                <div class="history-accordion-body">
+                    @if ($audits && $audits->count() > 0)
+                        <div class="history-clear-bar">
+                            <span class="history-clear-label">{{ $audits->total() }} riwayat tersimpan</span>
+                            <form action="{{ route('history.audits.clear') }}" method="POST"
+                                  onsubmit="return confirm('Hapus seluruh riwayat pemeriksaan beserta gambar unggahan? Tindakan ini tidak dapat dibatalkan.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-history-delete">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6l-1 14H6L5 6"></path>
+                                        <path d="M8 6V4h8v2"></path>
+                                    </svg>
+                                    <span>Hapus Semua</span>
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                    @if ($audits && $audits->count() > 0)
+                        <div class="history-cards-list">
+                            @foreach ($audits as $audit)
+                            <div class="history-item-card">
+                                <div class="item-card-header">
+                                    <span class="status-chip chip-success">✓ Selesai Diaudit</span>
+                                    <span class="item-date">{{ $audit->created_at->format('d M Y, H:i') }}</span>
+                                </div>
+
+                                <p class="item-narrative">{{ Str::limit($audit->narrative, 140) }}</p>
+
+                                <div class="item-actions">
+                                    <a href="{{ route('auditor.show', $audit->id) }}" class="btn-item-open">
+                                        <span>Buka Laporan Audit</span>
+                                        <span>→</span>
+                                    </a>
+                                    @if ($audit->revised_xml_content)
+                                    <a href="{{ route('auditor.download', $audit->id) }}" class="btn-item-download">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        <span>Unduh Revisi .drawio</span>
+                                    </a>
+                                    @endif
+                                    <form action="{{ route('history.audits.destroy', $audit->id) }}" method="POST" class="form-item-delete"
+                                          onsubmit="return confirm('Hapus riwayat pemeriksaan dan gambar unggahan ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-item-delete" title="Hapus riwayat ini" aria-label="Hapus riwayat pemeriksaan">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6l-1 14H6L5 6"></path>
+                                                <path d="M9 6V4h6v2"></path>
+                                            </svg>
+                                            <span>Hapus</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+
+                        @if ($audits->hasPages())
+                        <div class="history-pagination">
+                            {{ $audits->appends(['gen_page' => request('gen_page')])->links() }}
+                        </div>
+                        @endif
+                    @else
+                        <div class="empty-state-box">
+                            <p>Belum ada riwayat audit diagram. Silakan coba mengunggah diagram di halaman Auditor.</p>
+                        </div>
+                    @endif
                 </div>
-            @else
-                <div class="empty-state-box">
-                    <p>Belum ada riwayat audit diagram. Silakan coba mengunggah diagram di halaman Auditor.</p>
-                </div>
-            @endif
-        </section>
+            </details>
+        </div>
     </div>
 
     <!-- Right Sidebar Panel -->

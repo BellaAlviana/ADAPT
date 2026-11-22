@@ -89,6 +89,7 @@ class GeneratorController extends Controller
                 'errors' => $validation['errors'],
                 'warnings' => $validation['warnings'],
                 'is_xml_valid' => $isXmlValid,
+                'rag_references' => $aiResult['references'] ?? [],
             ],
         ]);
 
