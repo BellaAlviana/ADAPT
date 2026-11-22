@@ -27,6 +27,10 @@ RAG tidak menggantikan komponen lain dalam ADAPt. Pembagian tanggung jawabnya ad
 - RAG tidak menjamin seluruh kesalahan logika diagram dapat ditemukan.
 - Hasil analisis tetap berupa kandidat temuan yang harus diperiksa pengguna.
 
+### Status Implementasi pada Aplikasi
+
+Dokumen ini merupakan rancangan, bukan bukti bahwa seluruh mekanisme RAG telah terpasang. Pemeriksaan kode ADAPt menunjukkan `UmlReferenceService.php` memiliki katalog aturan statis dan memilih aturan melalui pola serta pencocokan kata kunci. Hasilnya disisipkan ke prompt pada jalur Generator Gemini. Belum ditemukan pipeline embedding/vector database, retrieval chunk dokumen dengan metadata, threshold similarity 0.72, maupun integrasi retrieval dinamis ke jalur Auditor. Dengan demikian, rancangan di bawah ini masih menjadi pekerjaan pengembangan dan perlu diuji sebelum dinyatakan selesai.
+
 ## 2. Daftar Dokumen Rujukan Terkurasi
 
 Dokumen rujukan dipilih berdasarkan relevansinya terhadap proses pembuatan dan pemeriksaan Activity Diagram. Setiap sumber harus memiliki identitas, penerbit, bagian yang digunakan, serta informasi akses yang dapat diverifikasi.

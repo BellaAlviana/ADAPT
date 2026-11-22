@@ -121,7 +121,7 @@ Keputusan akhir tentang kebenaran logika, kesesuaian diagram dengan kebutuhan tu
 | Graph Layout Engine (Dagre) | Inti | Menghitung koordinat geometris node (X,Y) dan routing garis konektor berdasarkan algoritma Directed Acyclic Graph. | Bebas dari intervensi AI; menghasilkan tata letak simetris dan rapi secara matematis. |
 | XML Generator & Style Template | Inti | Menggabungkan data koordinat Dagre ke dalam cetak biru (template) XML diagrams.net resmi. | Menjaga format styling tetap seragam (garis lurus, font standar UML, palet konsisten). |
 | XML Parser & Validator | Inti | Memeriksa kepatuhan sintaks XML sebelum berkas disajikan kepada pengguna. | Memastikan berkas tidak rusak (corrupt) saat diimpor ke diagrams.net. |
-| Document Retriever (RAG) | Pendukung | Menyediakan rujukan subbab OMG UML 2.5.1 untuk memperkuat bukti temuan audit. | Hanya membaca dokumen terkurasi; dilarang mengubah dokumen sumber. |
+| Document Retriever (RAG) | Pendukung / rencana pengembangan | Dirancang untuk menyediakan potongan dokumen rujukan bagi temuan audit. Implementasi saat ini baru memiliki katalog aturan statis dengan pencocokan pola/kata kunci yang dipakai pada jalur Generator Gemini; retrieval chunk dokumen berbasis embedding dan integrasi dinamis ke Auditor belum terverifikasi. | Jika dikembangkan, hanya membaca dokumen terkurasi; dilarang mengubah dokumen sumber. |
 | Automated Integration Test | Pendukung | Rangkaian uji otomatis (CI/CD) untuk regresi prompt, skema, dan kompatibilitas XML. | Pengujian berkala pada lingkungan pengembangan. |
 
 **2. Keterlibatan dan Persetujuan Manusia**

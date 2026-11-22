@@ -5,15 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Adapt - Activity Diagram Analysis Processing Tools')</title>
     <meta name="description" content="Adapt membantu pembuatan dan pemeriksaan UML Activity Diagram berbasis kaidah baku OMG UML 2.5.1 dan KBBI.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <div class="app-layout">
+        <button type="button" class="sidebar-overlay" id="sidebar-overlay" aria-label="Tutup menu"></button>
         <!-- Sidebar Navigation -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="app-sidebar">
             <div class="sidebar-header">
                 <a href="{{ route('home') }}" class="sidebar-brand">
                     <div class="brand-leaf-wrap">
@@ -80,36 +78,18 @@
         <div class="main-wrapper">
             <!-- Topbar -->
             <header class="topbar">
-                <div class="topbar-search">
-                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <div class="topbar-heading">
+                    <span class="topbar-kicker">ADAPT WORKSPACE</span>
+                    <strong class="topbar-title">Activity Diagram</strong>
+                </div>
+                <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-controls="app-sidebar" aria-expanded="false" aria-label="Buka menu navigasi">
+                    <svg class="menu-icon-open" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
-                    <input type="text" placeholder="Cari dokumen atau topik..." class="search-input" id="global-search-input">
-                </div>
-
-                <div class="topbar-actions">
-                    <button type="button" class="topbar-btn" title="Mode Tampilan" onclick="alert('Tema Adapt menggunakan palet alami Soft Sage & Earthy.')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                    </button>
-
-                    <div class="user-avatar" title="Akun Pengguna">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </div>
-                </div>
+                    <svg class="menu-icon-close" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m18 6-12 12M6 6l12 12"></path>
+                    </svg>
+                </button>
             </header>
 
             <!-- Page Main Content -->

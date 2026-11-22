@@ -3,7 +3,7 @@
 @section('title', 'Logic Auditor | Adapt')
 
 @section('content')
-<div class="dashboard-grid">
+<div class="dashboard-grid dashboard-grid-main-only">
     <!-- Main Left Column -->
     <div class="dashboard-main">
         <div class="page-title-box">
@@ -22,7 +22,7 @@
                     <div class="form-group-custom">
                         <div class="form-label-row">
                             <label for="diagram" class="custom-label">
-                                <span class="channel-tag tag-terracotta">Kanal 1 (Visual)</span>
+                                <span class=>
                                 Gambar Activity Diagram
                             </label>
                         </div>
@@ -57,8 +57,8 @@
                     <div class="form-group-custom">
                         <div class="form-label-row">
                             <label for="narrative" class="custom-label">
-                                <span class="channel-tag tag-terracotta">Kanal 2 (Tekstual)</span>
-                                Narasi Proses yang Seharusnya
+                                <span class=>
+                                Narasi Proses 
                             </label>
                             <span class="char-hint">Min. 15 karakter</span>
                         </div>
@@ -197,74 +197,6 @@
         @endif
     </div>
 
-    <!-- Right Sidebar Panel: Information Guide -->
-    <aside class="dashboard-sidebar">
-        <div class="about-card">
-            <div class="about-header">
-                <div class="about-icon-wrap icon-terracotta">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                </div>
-                <h3 class="about-title">Dokumen Rujukan Audit</h3>
-            </div>
-
-            <p class="about-desc">
-                Pemeriksaan mengacu pada <strong>Modul SI2514022 ITK (Week 2: Activity Diagram)</strong>, <strong>OMG UML 2.5.1</strong>, dan <strong>KBBI</strong>:
-            </p>
-
-            <div class="feature-bullets">
-                <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 12 12 22 2 12 12 2"></polygon></svg>
-                    </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Decision Diamond Kosong (Slide 7)</span>
-                        <span class="bullet-sub">Belah ketupat tidak diisi teks nama aktivitas; guard `[kondisi]` pada garis keluar.</span>
-                    </div>
-                </div>
-
-                <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
-                    </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Merge Node "OR" (Slide 8)</span>
-                        <span class="bullet-sub">Menyatukan alur alternatif tanpa menunggu semua cabang selesai (beda dari Join).</span>
-                    </div>
-                </div>
-
-                <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="2" rx="1"></rect></svg>
-                    </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Konkurensi Fork/Join (Slide 9)</span>
-                        <span class="bullet-sub">Balok sinkronisasi untuk memodelkan proses paralel yang berlangsung simultan.</span>
-                    </div>
-                </div>
-
-                <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
-                    </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Kaidah Verba Aktif (Slide 6 & KBBI)</span>
-                        <span class="bullet-sub">Memastikan kotak aktivitas diawali frasa kata kerja aktif transitif berawalan <em>me-</em>.</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bottom decorative foliage -->
-            <div class="about-leaf-bottom">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-                </svg>
-            </div>
-        </div>
-    </aside>
 </div>
 
 <script>

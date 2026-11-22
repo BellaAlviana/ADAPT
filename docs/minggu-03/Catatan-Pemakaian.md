@@ -4,7 +4,7 @@
 **Mahasiswa: Bella Alviana | NIM: 10241015**  
 **Produk: ADAPT (Activity Diagram Analysis & Processing Tool)**  
 **Model Utama: Google Gemini 1.5 Flash (`gemini-1.5-flash`)**  
-**Model Pendukung: Google Gemini 1.5 Pro (`gemini-1.5-pro` untuk uji perbandingan penalaran) & Google Text Embedding 004 (`text-embedding-004` untuk grounding RAG)**  
+**Model Pendukung:** Google Gemini 1.5 Pro (`gemini-1.5-pro`, untuk uji perbandingan penalaran). Penggunaan model embedding untuk grounding RAG belum terverifikasi sebagai pemanggilan dari aplikasi ADAPt.
 Tarif Resmi Gemini 1.5 Flash: Input USD 0.075 / 1M token (~Rp 1,20 / 1K token); Output USD 0.30 / 1M token (~Rp 4,80 / 1K token). Asumsi kurs: USD 1 = Rp 16.000.  
 Pagu Anggaran Semester: Rp 50.000,00.
 
@@ -20,13 +20,15 @@ Pagu Anggaran Semester: Rp 50.000,00.
 | **M04** | 22/09/2026 | Eksperimen prompt v1 dan v2 perancangan diagram ADAPt | Gemini 1.5 Flash | 4.800 | 2.900 | Rp 38,00 | Rp 82,50 |
 | **M05** | 29/09/2026 | Pengujian 10 skema output JSON terstruktur & 3-step fallback | Gemini 1.5 Flash | 7.200 | 4.100 | Rp 56,00 | Rp 138,50 |
 | **M06** | 06/10/2026 | Uji coba tool calling multi-turn & perbaikan deskripsi tool | Gemini 1.5 Flash | 8.900 | 3.800 | Rp 58,00 | Rp 196,50 |
-| **M07** | 13/10/2026 | Vektorisasi dokumen OMG UML 2.5.1 & retrieval konteks | text-embedding-004 & Flash | 11.200 | 1.800 | Rp 34,00 | Rp 230,50 |
+| **M07** | 13/10/2026 | Catatan eksperimen vektorisasi dokumen OMG UML 2.5.1 & retrieval konteks (belum terverifikasi) | Belum terverifikasi (catatan lama: text-embedding-004 & Flash) | 11.200 | 1.800 | Rp 34,00 | Rp 230,50 |
 | **M08** | 20/10/2026 | Ujian Tengah Semester (UTS): Gladi bersih & demo produk | Gemini 1.5 Flash | 3.200 | 1.400 | Rp 19,00 | Rp 249,50 |
-| **M09** | 27/10/2026 | Evaluasi sistem RAG, verifikasi sitasi & abstention gate | text-embedding-004 & Flash | 14.500 | 5.600 | Rp 88,00 | Rp 337,50 |
+| **M09** | 27/10/2026 | Catatan evaluasi RAG, sitasi & abstention (belum terverifikasi) | Belum terverifikasi (catatan lama: text-embedding-004 & Flash) | 14.500 | 5.600 | Rp 88,00 | Rp 337,50 |
 | **M10** | 03/11/2026 | Simulasi ReAct loop & pembatasan langkah agen (max steps) | Gemini 1.5 Flash | 18.200 | 4.900 | Rp 91,00 | Rp 428,50 |
 | **M11** | 10/11/2026 | Orkestrasi multi-step loop, state DB, tracing & inspeksi | Gemini 1.5 Flash | 28.400 | 7.800 | Rp 142,00 | Rp 570,50 |
 | **M12** | 17/11/2026 | Telaah arsitektur ASDOS-AI & analisis model routing | *Tidak ada API (Diskusi Kelas)* | 0 | 0 | Rp 0,00 | Rp 570,50 |
 | **M13** | 24/11/2026 | Uji penetrasi prompt injection & 5-layer guardrails | Gemini 1.5 Flash | 21.600 | 5.400 | Rp 104,00 | Rp 674,50 |
+
+**Catatan verifikasi RAG:** Baris M07 dan M09 masih memuat catatan penggunaan `text-embedding-004` dan angka token/biaya dari pencatatan sebelumnya. Repository tidak menyediakan bukti log/provider atau artefak eksperimen untuk memverifikasi pemanggilan dan angka tersebut, dan kode aplikasi tidak menunjukkan integrasi embedding. Perlakukan angka M07/M09 sebagai catatan yang belum terverifikasi, bukan pemakaian API ADAPt yang terkonfirmasi. Jangan gunakan total kumulatif sebagai biaya aktual sebelum catatan tersebut dicocokkan dengan bukti penggunaan.
 
 ---
 

@@ -10,10 +10,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $totalGenerations = DiagramGeneration::where('status', 'success')->count();
-        $totalAudits = DiagramAudit::where('status', 'success')->count();
-
-        return view('home', compact('totalGenerations', 'totalAudits'));
+        return view('home');
     }
 
     public function history()

@@ -373,7 +373,7 @@ Tidak semua komponen ADAPt perlu dijadikan agent. Komponen yang memiliki aturan 
 | XML Parser dan Validator | Workflow / kode deterministik | Memeriksa apakah XML dapat dibaca dan memiliki struktur yang sesuai |
 | Penyimpanan State dan Riwayat | Workflow / database | Status proses dan riwayat audit perlu disimpan secara konsisten |
 | Analisis Narasi dan Gambar | AI multimodal | Membutuhkan pemahaman bahasa dan informasi visual |
-| Pengambilan Referensi | Retrieval / RAG | Membantu menyediakan sumber aturan yang relevan untuk proses pemeriksaan |
+| Pengambilan Referensi | Rancangan Document Retriever / RAG | Direncanakan untuk menyediakan sumber aturan bagi pemeriksaan. Implementasi kode saat ini masih berupa katalog aturan statis dan pencocokan pola/kata kunci; vector retrieval dan integrasi dinamis ke Auditor belum terverifikasi. |
 | Pemilihan Tindakan Perbaikan | Agent (rancangan lanjutan) | Dapat menentukan tindakan berdasarkan temuan dan hasil observasi sebelumnya |
 
 ### 5.1 Alasan Mempertahankan Komponen Deterministik

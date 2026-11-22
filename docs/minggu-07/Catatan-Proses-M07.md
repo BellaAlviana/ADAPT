@@ -19,6 +19,8 @@ Kegiatan minggu ini meliputi pemilihan dokumen rujukan, pemotongan dokumen secar
 
 **Luaran minggu ini adalah rancangan awal mekanisme grounding ADAPt.** Integrasi dan penyelesaian grounding secara menyeluruh tetap menjadi target pengembangan Minggu 9 sesuai rencana lapisan pada `Rancangan Sistem.md`.
 
+**Batas status implementasi:** Hasil eksperimen pada catatan minggu ini menggambarkan kegiatan pembelajaran/pengujian retrieval, bukan bukti bahwa seluruh pipeline RAG sudah terpasang di aplikasi ADAPt. Pemeriksaan kode saat ini menunjukkan `UmlReferenceService.php` memilih aturan statis dengan pola dan kata kunci; konteks tersebut dipakai pada jalur Generator Gemini. Embedding/vector search dan integrasi retrieval dinamis pada Auditor belum terbukti tersedia. Artefak eksperimen eksternal (jika ada) perlu disimpan terpisah agar model, skor, dan hasilnya dapat diverifikasi.
+
 ---
 
 ## 2. Tahap READ
@@ -65,7 +67,7 @@ Pertanyaan ini digunakan sebagai pertanyaan jebakan. Sistem diharapkan tidak men
 
 Saya melakukan lima percobaan untuk memahami pengaruh ukuran chunk, overlap, dan kemiripan semantik terhadap hasil pencarian dokumen.
 
-Eksperimen ini digunakan sebagai dasar untuk menentukan rancangan retrieval yang sesuai dengan kebutuhan ADAPt.
+Eksperimen ini digunakan sebagai dasar untuk menentukan rancangan retrieval yang sesuai dengan kebutuhan ADAPt. Hasilnya tidak boleh disamakan dengan pengujian pipeline RAG terintegrasi pada aplikasi.
 
 | No. | Percobaan | Prediksi | Hasil Pengujian |
 |---|---|---|---|
@@ -120,7 +122,7 @@ Karena itu, sistem perlu menampilkan bukti, sumber aturan, lokasi temuan, serta 
 
 ## 5. Tahap BUILD
 
-Saya menyusun `rancangan-rag.md` sebagai dokumen perencanaan grounding yang akan menjadi dasar pengembangan komponen Document Retriever pada ADAPt.
+Saya menyusun `rancangan-rag.md` sebagai dokumen perencanaan grounding yang akan menjadi dasar pengembangan komponen Document Retriever pada ADAPt. Pemeriksaan kode aplikasi tidak membuktikan adanya embedding/vector database, threshold similarity, atau retrieval chunk dokumen; layanan yang tersedia masih berupa katalog aturan statis dan pencocokan pola/kata kunci. Retrieval tersebut dipanggil pada jalur Generator Gemini, bukan sebagai Document Retriever dinamis untuk Auditor.
 
 Rancangan ini disesuaikan dengan bagian Grounding pada `Rancangan Sistem.md`.
 

@@ -4,174 +4,107 @@
 
 @section('content')
 <div class="dashboard-grid">
-    <!-- Left / Main Area -->
     <div class="dashboard-main">
-        <!-- Hero Banner matching Mockup -->
         <section class="hero-banner">
             <div class="hero-content">
-                <span class="hero-intro">Selamat datang di</span>
-                <h1 class="hero-title">Adapt</h1>
+                <span class="hero-intro">Selamat datang di Adapt</span>
+                <h1 class="hero-title">Rancang alur dengan lebih jelas.</h1>
                 <p class="hero-subtitle">Activity Diagram Analysis Processing Tools</p>
-                <p class="hero-desc">
-                    Analisis narasi proses dengan cerdas dan cepat, untuk menyusun rancangan Activity Diagram yang presisi dan dapat diuji.
-                </p>
+                <p class="hero-desc">Ubah narasi proses menjadi Activity Diagram, atau periksa diagram yang sudah Anda miliki dengan acuan UML.</p>
+                <div class="hero-actions">
+                    <a href="{{ route('generator.index') }}" class="pill-btn-action btn-sage">
+                        <span>Buat Diagram</span><span class="arrow-right" aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('auditor.index') }}" class="hero-secondary-link">Periksa Diagram</a>
+                </div>
             </div>
 
-            <!-- Flowchart Mockup Illustration matching Mockup -->
-            <div class="hero-illustration">
-                <div class="float-star star-1">✦</div>
-                <div class="float-star star-2">✦</div>
-                <div class="diagram-phone-card">
-                    <div class="phone-bar"></div>
-                    <div class="phone-screen">
-                        <div class="screen-node node-rect-top"></div>
-                        <div class="screen-line line-1"></div>
-                        <div class="screen-node node-diamond"></div>
-                        <div class="screen-line line-2"></div>
-                        <div class="screen-node node-rect-bottom"></div>
-                    </div>
+            <div class="hero-illustration" aria-hidden="true">
+                <div class="diagram-preview">
+                    <span class="diagram-node diagram-start"></span>
+                    <span class="diagram-connector"></span>
+                    <span class="diagram-node diagram-task"></span>
+                    <span class="diagram-connector"></span>
+                    <span class="diagram-node diagram-decision"></span>
+                    <span class="diagram-connector"></span>
+                    <span class="diagram-node diagram-task diagram-task-short"></span>
                 </div>
+                <span class="illustration-dot dot-one"></span>
+                <span class="illustration-dot dot-two"></span>
             </div>
         </section>
 
-        <!-- Section: Pilih Mode -->
         <section class="mode-section">
             <div class="section-title-wrap">
-                <h2 class="serif-heading">Pilih Mode</h2>
-                <p class="section-sub">Mulai analisis sesuai kebutuhan Anda.</p>
+                <div>
+                    <h2 class="serif-heading">Pilih Mode</h2>
+                    <p class="section-sub">Gunakan alat yang sesuai dengan kebutuhan Anda.</p>
+                </div>
             </div>
 
             <div class="mode-cards-grid">
-                <!-- Mode 1: Generator (Soft Sage Card) -->
-                <div class="mode-card card-sage">
-                    <div class="card-top-icon icon-sage">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <article class="mode-card card-sage">
+                    <div class="card-top-icon icon-sage" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                             <path d="m9 15 2 2 4-4"></path>
                         </svg>
                     </div>
+                    <span class="mode-number">01 / GENERATOR</span>
+                    <h3 class="card-title">Buat Activity Diagram</h3>
+                    <p class="card-desc">Susun draf diagram, swimlane, dan berkas Draw.io dari narasi proses bisnis Anda.</p>
+                    <a href="{{ route('generator.index') }}" class="pill-btn-action btn-sage">
+                        <span>Mulai Generator</span><span class="arrow-right" aria-hidden="true">→</span>
+                    </a>
+                </article>
 
-                    <h3 class="card-title">Generator</h3>
-                    <p class="card-desc">
-                        Membantu membuat rancangan diagram, partisi swimlanes, dan kode Draw.io XML berdasarkan dokumen narasi proses yang Anda masukkan.
-                    </p>
-
-                    <div class="card-action">
-                        <a href="{{ route('generator.index') }}" class="pill-btn-action btn-sage">
-                            <span>Mulai Analisis</span>
-                            <span class="arrow-right">→</span>
-                        </a>
-                    </div>
-
-                    <!-- Subtle leaf watermark -->
-                    <div class="card-watermark watermark-sage">
-                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- Mode 2: Auditor (Soft Terracotta Card) -->
-                <div class="mode-card card-terracotta">
-                    <div class="card-top-icon icon-terracotta">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <article class="mode-card card-terracotta">
+                    <div class="card-top-icon icon-terracotta" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                             <circle cx="11.5" cy="14.5" r="2.5"></circle>
                             <path d="m13.3 16.3 2.2 2.2"></path>
                         </svg>
                     </div>
-
-                    <h3 class="card-title">Auditor</h3>
-                    <p class="card-desc">
-                        Memeriksa kesesuaian gambar diagram dengan standar kaidah notasi UML dan narasi proses yang telah ditentukan.
-                    </p>
-
-                    <div class="card-action">
-                        <a href="{{ route('auditor.index') }}" class="pill-btn-action btn-terracotta">
-                            <span>Mulai Analisis</span>
-                            <span class="arrow-right">→</span>
-                        </a>
-                    </div>
-
-                    <!-- Subtle leaf watermark -->
-                    <div class="card-watermark watermark-terracotta">
-                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                        </svg>
-                    </div>
-                </div>
+                    <span class="mode-number">02 / AUDITOR</span>
+                    <h3 class="card-title">Periksa Diagram</h3>
+                    <p class="card-desc">Audit kesesuaian alur dan notasi UML dari gambar diagram beserta narasi acuannya.</p>
+                    <a href="{{ route('auditor.index') }}" class="pill-btn-action btn-terracotta">
+                        <span>Mulai Auditor</span><span class="arrow-right" aria-hidden="true">→</span>
+                    </a>
+                </article>
             </div>
         </section>
     </div>
 
-    <!-- Right Sidebar Panel: "Tentang Sistem Ini" matching Mockup -->
     <aside class="dashboard-sidebar">
         <div class="about-card">
+            <span class="section-eyebrow">TENTANG ADAPT</span>
             <div class="about-header">
-                <div class="about-icon-wrap">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <div class="about-icon-wrap" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19V5"></path><path d="M4 5h16l-4 5 4 5H4"></path>
                     </svg>
                 </div>
-                <h3 class="about-title">Tentang Sistem Ini</h3>
+                <h2 class="about-title">Analisis yang terarah</h2>
             </div>
-
-            <p class="about-desc">
-                Sistem ini membantu Anda menganalisis narasi proses dan dokumen diagram, menyusun Activity Diagram sesuai standar diagrams.net (Draw.io), dengan jawaban akurat dan dapat ditinjau kembali melalui sumber referensi.
-            </p>
+            <p class="about-desc">Adapt mendampingi proses perancangan dan pemeriksaan Activity Diagram berdasarkan narasi, standar UML, dan referensi yang dapat ditelusuri.</p>
 
             <div class="feature-bullets">
                 <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
+                    <div class="bullet-icon-box" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
                     </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Berbasis dokumen resmi</span>
-                        <span class="bullet-sub">Modul ITK SI2514022 & OMG UML 2.5.1</span>
-                    </div>
+                    <div class="bullet-text"><span class="bullet-title">Mengacu pada UML 2.5.1</span><span class="bullet-sub">Notasi dan alur diperiksa dengan acuan standar.</span></div>
                 </div>
-
                 <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="16" y1="13" x2="8" y2="13"></line>
-                            <line x1="16" y1="17" x2="8" y2="17"></line>
-                        </svg>
+                    <div class="bullet-icon-box" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8M8 17h8"></path></svg>
                     </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Dilengkapi sumber referensi</span>
-                        <span class="bullet-sub">Mudah ditelusuri per aturan</span>
-                    </div>
+                    <div class="bullet-text"><span class="bullet-title">Hasil mudah ditinjau</span><span class="bullet-sub">Buka kembali diagram dan laporan dari riwayat.</span></div>
                 </div>
-
-                <div class="bullet-item">
-                    <div class="bullet-icon-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>
-                    </div>
-                    <div class="bullet-text">
-                        <span class="bullet-title">Proses cepat & efisien</span>
-                        <span class="bullet-sub">Hemat waktu & bebas tumpang tindih</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bottom decorative foliage -->
-            <div class="about-leaf-bottom">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-                </svg>
-            </div>
-        </div>
     </aside>
 </div>
 @endsection

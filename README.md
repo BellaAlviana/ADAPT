@@ -149,7 +149,7 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 - **Model AI:** 
   - **Google Gemini 1.5 Flash (`gemini-1.5-flash`)** via Google AI Studio / Gemini REST API (untuk Text-to-Diagram Generator dan Multimodal Vision Auditor).
   - **Smart Deterministic NLP & Rule-Based Parser** di backend PHP (sebagai *fallback engine* lokal tanpa ketergantungan API).
-  - **Google Text Embedding 004 (`text-embedding-004`)** untuk penelusuran semantik RAG.
+  - **Embedding/vector search:** belum terintegrasi pada aplikasi. Model embedding harus dipilih dan diverifikasi kembali saat implementasi RAG.
 - **Frontend & Styling:** Blade Templating, Tailwind CSS v4, dan Axios HTTP Client.
 - **Graph Layout Engine:** Algoritma penataan graf berarah hierarkis (Dagre) untuk penempatan koordinat 2D node dan edge.
 - **Format Keluaran Diagram:** XML diagrams.net (`.drawio`) berstandar `mxGraphModel` serta pratinjau visual SVG.
@@ -270,7 +270,7 @@ Seluruh komponen fungsional inti dan modul perkuliahan (Minggu 1 s.d. Minggu 13)
 | **Auditor (Multimodal Vision)** | **Selesai** | Memeriksa gambar diagram terhadap narasi acuan menggunakan Gemini 1.5 Flash Vision dan *dual-channel deterministic audit engine*, menghasilkan temuan audit (*findings*) beserta rekomendasi perbaikan. |
 | **Validasi Graf Topologi** | **Selesai** | Terpasang pada `UmlValidatorService.php` (mengecek keabsahan Initial Node, Activity Final Node, node terisolasi, guard condition pada Decision Node, serta sinkronisasi Fork/Join). |
 | **Pembentukan XML diagrams.net** | **Selesai** | Terpasang pada `DrawioXmlService.php` dan `GraphLayoutService.php` menggunakan kalkulasi koordinat visual Dagre; berkas XML valid dan dapat langsung dibuka di diagrams.net. |
-| **Grounding Referensi (RAG)** | **Selesai** | Terdokumentasi pada `rancangan-rag.md` dan terpasang pada `UmlReferenceService.php` berlandaskan OMG UML 2.5.1, modul perkuliahan SI ITK, dan KBBI Daring dengan batas kemiripan $\ge 0.72$. |
+| **Grounding Referensi** | **Parsial** | `UmlReferenceService.php` menyediakan aturan statis dan pencocokan pola/kata kunci; konteksnya dipakai pada jalur Generator Gemini. Embedding, vector database, threshold kemiripan 0.72, retrieval potongan dokumen, dan integrasi retrieval dinamis pada Auditor belum terimplementasi/terverifikasi. `rancangan-rag.md` adalah dokumen rancangan, bukan bukti fitur selesai. |
 | **Agentic Workflow** | **Selesai** | Terdokumentasi pada `analisis-workflow-vs-agen.md` dengan *Hybrid Architecture* (pipeline workflow linier dipadukan dengan siklus ReAct terkendali `max_steps = 3` saat validator menemukan pelanggaran graf). |
 | **Guardrails & Keamanan** | **Selesai** | Terdokumentasi pada `guardrails.md` dengan 5 lapis pengamanan aktif: Input Regex Gateway, Prompt XML Boundary, Tool Directory Jail, Output XSS Sanitization, dan Human-in-the-Loop Preview Modal. |
 

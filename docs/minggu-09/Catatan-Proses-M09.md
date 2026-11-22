@@ -9,6 +9,8 @@ Tanggal   : 27 Oktober 2026
 
 Pada minggu kesembilan, saya melanjutkan pengembangan ADAPt dengan memeriksa mekanisme pencarian referensi UML yang digunakan untuk mendukung proses analisis Activity Diagram. Saya memeriksa hubungan antara `UmlReferenceService.php`, `AiService.php`, dan `UmlValidatorService.php` agar dapat memahami bagaimana referensi digunakan oleh model AI dan bagaimana diagram diperiksa melalui aturan backend. Saya juga menganalisis kemungkinan kegagalan pencarian referensi, ketidaksesuaian jawaban dengan sumber, serta kebutuhan mekanisme penolakan apabila informasi tidak ditemukan. Hasil pemeriksaan ini menjadi dasar untuk menyusun pengembangan RAG yang lebih terstruktur pada fitur Auditor.
 
+**Status implementasi yang diverifikasi dari kode:** `UmlReferenceService.php` berisi aturan statis yang dipilih melalui pola/kata kunci. Konteks retrieval tersebut digunakan pada jalur Generator Gemini. Belum ditemukan embedding/vector database, pencarian chunk dokumen dengan metadata, threshold similarity, atau integrasi retrieval dinamis pada Auditor. Karena itu, RAG dokumen penuh dan abstention berbasis hasil retrieval belum dapat disebut sebagai fitur aplikasi yang selesai.
+
 ## 2. Tahap READ
 
 **Yang saya amati:**
@@ -128,10 +130,10 @@ Catatan pemakaian rinci terdapat pada `Catatan-Pemakaian.md`. Biaya aktual perlu
 
 - [ ] Tabel chunk terambil diisi sebelum melihat jawaban akhir
 - [x] Enam percobaan BREAK dengan prediksi lebih dulu
-- [x] Nomor 2 dijalankan dan perilakunya dicatat apa adanya
+- [ ] Nomor 2 dijalankan pada pipeline RAG terintegrasi dan perilakunya dibuktikan dengan input/output serta trace
 - [x] Tiga kasus FIX didiagnosis beserta cara membuktikan diagnosisnya
 - [ ] Alur RAG penuh berjalan dengan rujukan sumber pada output
-- [x] Penolakan terbukti berjalan pada pertanyaan yang jawabannya tidak ada
+- [ ] Penolakan terbukti berjalan pada aplikasi untuk pertanyaan yang tidak didukung dokumen
 - [ ] Dua angka baseline dihitung dan dicatat
 - [ ] Lembar peer review untuk dua teman dikumpulkan
 - [ ] Luaran Blok C dikumpulkan (komponen Tugas, 10%)

@@ -7,9 +7,7 @@
     <!-- Main Left Column -->
     <div class="dashboard-main">
         <div class="page-title-box">
-            <span class="mode-pill pill-neutral">DATABASE TERSIMPAN</span>
             <h1 class="serif-page-title">Riwayat Penggunaan AI</h1>
-            <p class="page-subtitle">Daftar seluruh draf Activity Diagram dan laporan audit yang telah diproses dan tersimpan di database MySQL.</p>
         </div>
 
         <!-- Section: Riwayat Generator -->

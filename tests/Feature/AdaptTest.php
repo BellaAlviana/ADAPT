@@ -17,6 +17,7 @@ class AdaptTest extends TestCase
         $response->assertSee('Adapt');
         $response->assertSee('Activity Diagram Analysis Processing Tools');
         $response->assertSee('Pilih Mode');
+        $response->assertDontSee('Aktivitas Anda');
     }
 
     public function test_generator_index_loads_successfully(): void
@@ -24,6 +25,7 @@ class AdaptTest extends TestCase
         $response = $this->get('/generator');
         $response->assertStatus(200);
         $response->assertSee('Narasi Proses Bisnis');
+        $response->assertDontSee('Rujukan & Kaidah UML');
     }
 
     public function test_generator_creates_diagram_with_kbbi_active_verbs(): void
@@ -158,6 +160,7 @@ NARRATIVE;
         $response = $this->get('/auditor');
         $response->assertStatus(200);
         $response->assertSee('Dual-Channel Logic Auditor');
+        $response->assertDontSee('Dokumen Rujukan Audit');
     }
 
     public function test_auditor_inspects_diagram_and_enforces_active_verbs(): void
