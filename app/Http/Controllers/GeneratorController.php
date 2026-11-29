@@ -6,6 +6,7 @@ use App\Models\DiagramGeneration;
 use App\Services\AiService;
 use App\Services\DrawioXmlService;
 use App\Services\GraphLayoutService;
+use App\Services\GuardrailService;
 use App\Services\UmlValidatorService;
 use Illuminate\Http\Request;
 
@@ -15,17 +16,20 @@ class GeneratorController extends Controller
     protected UmlValidatorService $validatorService;
     protected GraphLayoutService $layoutService;
     protected DrawioXmlService $xmlService;
+    protected GuardrailService $guardrailService;
 
     public function __construct(
         AiService $aiService,
         UmlValidatorService $validatorService,
         GraphLayoutService $layoutService,
-        DrawioXmlService $xmlService
+        DrawioXmlService $xmlService,
+        ?GuardrailService $guardrailService = null
     ) {
         $this->aiService = $aiService;
         $this->validatorService = $validatorService;
         $this->layoutService = $layoutService;
         $this->xmlService = $xmlService;
+        $this->guardrailService = $guardrailService ?? new GuardrailService();
     }
 
     public function index()
@@ -40,6 +44,8 @@ class GeneratorController extends Controller
 
     public function generate(Request $request)
     {
+        @set_time_limit(120);
+
         $request->validate([
             'narrative' => 'required|string|min:20|max:10000',
         ], [
@@ -49,15 +55,39 @@ class GeneratorController extends Controller
         ]);
 
         $narrative = $request->input('narrative');
+        $trace = [];
+
+        // Guardrail Lapis 1: Input Gateway inspection
+        $inputGuard = $this->guardrailService->inspectInput($narrative);
+        if (!$inputGuard['allowed']) {
+            return redirect()->route('generator.index')
+                ->withInput()
+                ->with('error', $inputGuard['message']);
+        }
+        $trace[] = [
+            'step' => 'L1_input_gateway',
+            'status' => 'passed',
+            'detail' => 'Narasi lolos pemeriksaan panjang dan penyaringan payload berbahaya.',
+        ];
 
         // Step 1: AI / Deterministic Processing
+        $t0 = microtime(true);
         $aiResult = $this->aiService->generateDiagram($narrative);
+        $aiDurationMs = (int) round((microtime(true) - $t0) * 1000);
 
         if ($aiResult['status'] === 'needs_clarification') {
-            $generation = DiagramGeneration::create([
+            $trace[] = [
+                'step' => 'L2_synthesis',
+                'status' => 'needs_clarification',
+                'detail' => $aiResult['message'],
+                'duration_ms' => $aiDurationMs,
+            ];
+
+            DiagramGeneration::create([
                 'narrative' => $narrative,
                 'status' => 'needs_clarification',
                 'clarification_message' => $aiResult['message'],
+                'validation_notes' => ['execution_trace' => $trace],
             ]);
 
             return redirect()->route('generator.index')
@@ -66,22 +96,47 @@ class GeneratorController extends Controller
         }
 
         $diagramData = $aiResult['data'];
+        $engine = $aiResult['engine'] ?? 'deterministic';
+        $attempts = $aiResult['attempts'] ?? 1;
+        $trace[] = [
+            'step' => 'L2_synthesis',
+            'status' => 'completed',
+            'detail' => "Engine={$engine}, percobaan={$attempts}, rag_refs=" . count($aiResult['references'] ?? []),
+            'duration_ms' => $aiDurationMs,
+        ];
 
         // Step 2: Backend UML & Schema Validator
         $validation = $this->validatorService->validate($diagramData);
+        $trace[] = [
+            'step' => 'L3_uml_validator',
+            'status' => $validation['valid'] ? 'passed' : 'failed',
+            'detail' => 'Errors=' . count($validation['errors']) . ', Warnings=' . count($validation['warnings']),
+        ];
 
         // Step 3: Dagre Graph Layout Engine
         $layout = $this->layoutService->layout($diagramData);
         $svgPreview = $this->layoutService->renderSvg($layout);
+        $trace[] = [
+            'step' => 'L4_graph_layout',
+            'status' => 'completed',
+            'detail' => 'Nodes=' . count($layout['nodes'] ?? []) . ', Edges=' . count($layout['edges'] ?? []),
+        ];
 
         // Step 4: Draw.io XML Generator & Validator
         $xmlContent = $this->xmlService->generateXml($layout);
         $isXmlValid = $this->xmlService->isValidXml($xmlContent);
+        $trace[] = [
+            'step' => 'L4_xml_validator',
+            'status' => $isXmlValid ? 'passed' : 'failed',
+            'detail' => $isXmlValid ? 'XML mxGraph valid.' : 'XML gagal melewati validasi struktur.',
+        ];
 
-        // Step 5: Save to MySQL database
+        $finalStatus = ($validation['valid'] && $isXmlValid) ? 'success' : 'failed';
+
+        // Step 5: Save to database
         $generation = DiagramGeneration::create([
             'narrative' => $narrative,
-            'status' => $validation['valid'] && $isXmlValid ? 'success' : 'failed',
+            'status' => $finalStatus,
             'diagram_data' => $diagramData,
             'xml_content' => $xmlContent,
             'validation_notes' => [
@@ -90,15 +145,24 @@ class GeneratorController extends Controller
                 'warnings' => $validation['warnings'],
                 'is_xml_valid' => $isXmlValid,
                 'rag_references' => $aiResult['references'] ?? [],
+                'engine' => $engine,
+                'attempts' => $attempts,
+                'token_usage' => $aiResult['usage'] ?? null,
+                'execution_trace' => $trace,
             ],
         ]);
+
+        $flashKey = $finalStatus === 'success' ? 'info' : 'warning';
+        $flashMessage = $finalStatus === 'success'
+            ? 'Rancangan Activity Diagram berhasil dibuat dan divalidasi!'
+            : 'Diagram dibuat, namun belum lolos validasi UML/XML. Periksa temuan validasi sebelum mengunduh.';
 
         return view('generator', [
             'recentGenerations' => DiagramGeneration::latest()->take(5)->get(),
             'currentResult' => $generation,
             'svgPreview' => $svgPreview,
-            'validation' => $validation,
-        ])->with('info', 'Rancangan Activity Diagram berhasil dibuat dan divalidasi!');
+            'validation' => array_merge($validation, ['is_xml_valid' => $isXmlValid]),
+        ])->with($flashKey, $flashMessage);
     }
 
     public function show(int $id)

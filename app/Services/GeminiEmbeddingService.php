@@ -10,17 +10,24 @@ class GeminiEmbeddingService
     public function embedDocuments(array $texts): array
     {
         $embeddings = [];
+        $batchSize = max(1, min(100, (int) config('rag.embed_batch_size', 15)));
+        $batchDelay = max(0, (int) config('rag.embed_batch_delay_seconds', 4));
+        $batches = array_chunk($texts, $batchSize);
 
-        foreach (array_chunk($texts, 100) as $batch) {
+        foreach ($batches as $batchIndex => $batch) {
+            if ($batchIndex > 0 && $batchDelay > 0 && ! app()->environment('testing')) {
+                sleep($batchDelay);
+            }
+
             $requests = array_map(fn (string $text) => [
                 'model' => 'models/'.$this->model(),
                 'content' => ['parts' => [['text' => $text]]],
                 'taskType' => 'RETRIEVAL_DOCUMENT',
             ], $batch);
 
-            $response = Http::timeout(60)->post($this->endpoint('batchEmbedContents'), [
+            $response = $this->postWithRateLimitRetry('batchEmbedContents', [
                 'requests' => $requests,
-            ])->throw();
+            ]);
 
             $batchEmbeddings = $response->json('embeddings');
             if (! is_array($batchEmbeddings) || count($batchEmbeddings) !== count($batch)) {
@@ -46,6 +53,44 @@ class GeminiEmbeddingService
         return $this->validatedVector($response->json('embedding.values'));
     }
 
+    private function postWithRateLimitRetry(string $method, array $payload): \Illuminate\Http\Client\Response
+    {
+        $maxRetries = 4;
+
+        for ($attempt = 0; $attempt <= $maxRetries; $attempt++) {
+            $response = Http::timeout(60)->post($this->endpoint($method), $payload);
+
+            if ($response->status() !== 429 || $attempt === $maxRetries) {
+                return $response->throw();
+            }
+
+            if (! app()->environment('testing')) {
+                $waitSeconds = $this->extractRetryDelaySeconds($response, ($attempt + 1) * 15);
+                sleep($waitSeconds);
+            }
+        }
+
+        throw new RuntimeException('Gagal menghubungi layanan embedding Gemini.');
+    }
+
+    private function extractRetryDelaySeconds(\Illuminate\Http\Client\Response $response, int $fallback): int
+    {
+        $retryAfter = $response->header('Retry-After');
+        if (is_numeric($retryAfter) && (int) $retryAfter > 0) {
+            return min(65, (int) $retryAfter + 1);
+        }
+
+        $body = $response->body();
+        if (preg_match('/"retryDelay"\s*:\s*"(\d+)s"/i', $body, $match)) {
+            return min(65, max(5, (int) $match[1] + 2));
+        }
+        if (preg_match('/retry in\s+([\d.]+)s/i', $body, $match)) {
+            return min(65, max(5, (int) ceil((float) $match[1]) + 2));
+        }
+
+        return min(65, $fallback);
+    }
+
     private function endpoint(string $method): string
     {
         $apiKey = config('services.gemini.key');
@@ -57,7 +102,7 @@ class GeminiEmbeddingService
             'https://generativelanguage.googleapis.com/v1beta/models/%s:%s?key=%s',
             $this->model(),
             $method,
-            urlencode($apiKey)
+            urlencode(trim($apiKey))
         );
     }
 

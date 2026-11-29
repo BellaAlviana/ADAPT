@@ -10,15 +10,18 @@ class AiService
     protected UmlReferenceService $referenceService;
     protected UmlValidatorService $validatorService;
     protected RagRetriever $ragRetriever;
+    protected GuardrailService $guardrailService;
 
     public function __construct(
         UmlReferenceService $referenceService,
         RagRetriever $ragRetriever,
-        ?UmlValidatorService $validatorService = null
+        ?UmlValidatorService $validatorService = null,
+        ?GuardrailService $guardrailService = null
     ) {
         $this->referenceService = $referenceService;
         $this->ragRetriever = $ragRetriever;
         $this->validatorService = $validatorService ?? new UmlValidatorService();
+        $this->guardrailService = $guardrailService ?? new GuardrailService();
     }
 
     /**
@@ -34,20 +37,38 @@ class AiService
                 'status' => 'needs_clarification',
                 'message' => 'Narasi terlalu singkat. Mohon jelaskan minimal 1 urutan proses lengkap.',
                 'data' => null,
+                'engine' => 'input_check',
+                'attempts' => 0,
+                'usage' => null,
             ];
         }
 
         // Try AI API if configured
-        $apiKey = config('services.gemini.key');
+        $apiKey = trim((string) config('services.gemini.key'));
         if (!empty($apiKey)) {
             $aiResult = $this->callGeminiText($apiKey, $text);
             if ($aiResult !== null) {
+                if (($aiResult['status'] ?? 'success') === 'needs_clarification') {
+                    return [
+                        'status' => 'needs_clarification',
+                        'message' => $aiResult['message'],
+                        'data' => null,
+                        'references' => $aiResult['references'] ?? [],
+                        'engine' => 'gemini',
+                        'attempts' => $aiResult['attempts'] ?? 1,
+                        'usage' => $aiResult['usage'] ?? null,
+                    ];
+                }
+
                 $sanitized = $this->sanitizeDiagramData($aiResult['diagram']);
                 return [
                     'status' => 'success',
                     'message' => 'Rancangan diagram berhasil dibuat menggunakan AI dengan konvensi kata kerja aktif ADAPT dan notasi UML.',
                     'data' => $sanitized,
                     'references' => $aiResult['references'],
+                    'engine' => 'gemini',
+                    'attempts' => $aiResult['attempts'] ?? 1,
+                    'usage' => $aiResult['usage'] ?? null,
                 ];
             }
         }
@@ -56,11 +77,27 @@ class AiService
         $parsed = $this->parseNarrativeDeterministic($text);
         $sanitized = $this->sanitizeDiagramData($parsed);
 
+        $clarificationReason = $this->detectAmbiguityForFallback($text, $sanitized);
+        if ($clarificationReason !== null) {
+            return [
+                'status' => 'needs_clarification',
+                'message' => $clarificationReason,
+                'data' => null,
+                'references' => [],
+                'engine' => 'deterministic',
+                'attempts' => 1,
+                'usage' => null,
+            ];
+        }
+
         return [
             'status' => 'success',
             'message' => 'Rancangan diagram berhasil disusun menggunakan konvensi kata kerja aktif ADAPT dan notasi UML.',
             'data' => $sanitized,
             'references' => [],
+            'engine' => 'deterministic',
+            'attempts' => 1,
+            'usage' => null,
         ];
     }
 
@@ -120,6 +157,42 @@ class AiService
 
         // Deterministic Dual-Channel Audit Engine (Curated Knowledge Grounding)
         return $this->auditDeterministic($text);
+    }
+
+    /**
+     * Detect genuinely underspecified, actorless, or non-process narratives in deterministic fallback mode.
+     */
+    protected function detectAmbiguityForFallback(string $text, array $sanitized): ?string
+    {
+        $nodes = $sanitized['nodes'] ?? [];
+        $activityNodes = array_values(array_filter(
+            $nodes,
+            fn (array $node) => ($node['type'] ?? '') === 'activity'
+        ));
+
+        if ($activityNodes === []) {
+            return 'Narasi belum memuat langkah aktivitas proses bisnis yang dapat dimodelkan. Mohon jelaskan aktor, urutan aktivitas, dan alur prosesnya.';
+        }
+
+        $partitions = $sanitized['partitions'] ?? [];
+        $explicitActorMentioned = false;
+        foreach ($partitions as $partition) {
+            if ($partition !== '' && stripos($text, (string) $partition) !== false) {
+                $explicitActorMentioned = true;
+                break;
+            }
+        }
+
+        // Handle canonical aliases whose original keyword exists in narrative
+        if (! $explicitActorMentioned && preg_match('/\b(pembeli|konsumen|user|pelanggan|sistem|aplikasi|server)\b/i', $text)) {
+            $explicitActorMentioned = true;
+        }
+
+        if (! $explicitActorMentioned && count($activityNodes) <= 3) {
+            return 'Narasi terlalu umum atau bukan proses bisnis yang jelas (aktor pelaku dan aktivitas konkret belum teridentifikasi). Mohon sebutkan siapa pelakunya, aktivitasnya, dan kondisi percabangannya secara spesifik.';
+        }
+
+        return null;
     }
 
     /**
@@ -1922,8 +1995,11 @@ class AiService
 
         foreach ($nodes as $node) {
             $type = $node['type'] ?? 'activity';
-            $label = trim($node['label'] ?? '');
-            $partition = $node['partition'] ?? ($partitions[0] ?? 'Sistem');
+            $label = $this->guardrailService->sanitizeText((string) ($node['label'] ?? ''));
+            $partition = $this->guardrailService->sanitizeText((string) ($node['partition'] ?? ($partitions[0] ?? 'Sistem')));
+            if ($partition === '') {
+                $partition = 'Sistem';
+            }
 
             // 1. Filter out dummy title/metadata nodes like "Fitur: ...", "Aktor: ...", "Alur Proses:"
             if (preg_match('/^(?:fitur|judul|skenario|use\s*case|kasus\s*penggunaan|nama\s*sistem|topik|alur(?:\s*proses)?|langkah(?:\s*langkah)?|deskripsi|catatan|keterangan)\s*[:\-]/i', $label)) {
@@ -2012,6 +2088,8 @@ class AiService
                 continue;
             }
 
+            $node['label'] = $label;
+            $node['partition'] = $this->resolveCanonicalActor($partition);
             $cleanNodes[] = $node;
             $validNodeIds[$node['id']] = true;
         }
@@ -2022,14 +2100,20 @@ class AiService
             $src = $edge['source'] ?? '';
             $tgt = $edge['target'] ?? '';
             if (isset($validNodeIds[$src]) && isset($validNodeIds[$tgt])) {
+                $edge['guard'] = $this->guardrailService->sanitizeText((string) ($edge['guard'] ?? ''));
                 $cleanEdges[] = $edge;
             }
         }
 
         $reconnectedEdges = $this->repairEdgeConnectivity($cleanNodes, $cleanEdges);
 
+        $cleanPartitions = array_filter(array_map(
+            fn ($p) => $this->resolveCanonicalActor($this->guardrailService->sanitizeText((string) $p)),
+            is_array($partitions) ? $partitions : []
+        ), fn ($p) => $p !== '');
+
         return [
-            'partitions' => array_values(array_unique(array_map([$this, 'resolveCanonicalActor'], $partitions))),
+            'partitions' => array_values(array_unique($cleanPartitions)),
             'nodes' => $cleanNodes,
             'edges' => $reconnectedEdges,
         ];
@@ -2213,9 +2297,15 @@ Gunakan pasangan Decision→Merge untuk percabangan alternatif yang bergabung ke
 17. AKSI ANTAR-AKTOR: Jika aktor pertama meneruskan atau mengirimkan sesuatu kepada aktor kedua untuk diproses, buat dua Action Node berurutan: aksi pengiriman pada swimlane aktor pertama (contoh: "Meneruskan Pesanan Ke Koki") diikuti aksi pemrosesan pada swimlane aktor kedua (contoh: "Memasak Pesanan").
 18. MERGE WAJIB SEBELUM FINAL: Jika kedua cabang dari satu Decision menyelesaikan proses atau sama-sama menuju akhir, kedua cabang WAJIB masuk ke satu Merge Node terlebih dahulu, lalu Merge Node mengarah ke satu Final Node. Jangan menghubungkan dua cabang Decision langsung ke Final Node yang sama.
 19. SUMBER: Jangan menambah aturan atau fakta yang tidak didukung narasi maupun sumber RAG. Konvensi label aktif meN- adalah kebijakan lokal ADAPT, bukan aturan formal UML atau klaim KBBI.
-
-Keluarkan HANYA JSON tanpa markdown block dengan struktur:
+20. KLARIFIKASI NARASI AMBIGU / BUKAN PROSES BISNIS: Jika narasi masukan BUKAN merupakan proses bisnis (misalnya resep masakan, sapaan, definisi umum), terlalu umum tanpa aktor dan aktivitas yang jelas (contoh: "Proses dijalankan apabila kondisi terpenuhi"), atau memiliki percabangan bersyarat yang menggantung tanpa menjelaskan alur alternatifnya (contoh hanya menyebut "jika berhasil alur berlanjut" tanpa cabang gagalnya), JANGAN mengarang aktivitas atau cabang fiktif. Keluarkan JSON dengan status "needs_clarification":
 {
+  "status": "needs_clarification",
+  "message": "Jelaskan secara spesifik bagian mana yang kurang jelas (aktor pelaku, aktivitas konkret, atau cabang kondisi yang belum lengkap)."
+}
+
+Jika narasi lengkap dan dapat dimodelkan, keluarkan HANYA JSON tanpa markdown block dengan struktur:
+{
+  "status": "success",
   "partitions": ["Aktor1", "Aktor2"],
   "nodes": [
     {"id": "node_init", "type": "initial", "label": "Mulai", "partition": "Aktor1"},
@@ -2237,7 +2327,13 @@ PROMPT;
 
             // Up to 2 retries with feedback loop if UML validation detects errors
             $maxAttempts = 3;
+            $startedAt = microtime(true);
             for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+                if ($attempt > 1 && (microtime(true) - $startedAt) > 50) {
+                    Log::warning('Stopping Gemini retry loop early to prevent PHP execution timeout.');
+                    break;
+                }
+
                 $response = Http::timeout(25)->post("https://generativelanguage.googleapis.com/v1beta/models/" . config('services.gemini.model', 'gemini-3.6-flash') . ":generateContent?key={$apiKey}", [
                     'contents' => $messages,
                     'generationConfig' => [
@@ -2252,6 +2348,19 @@ PROMPT;
 
                 $raw = $response->json('candidates.0.content.parts.0.text');
                 $decoded = json_decode($raw, true);
+
+                if (is_array($decoded) && ($decoded['status'] ?? null) === 'needs_clarification') {
+                    return [
+                        'status' => 'needs_clarification',
+                        'message' => trim((string) ($decoded['message'] ?? 'Narasi masih ambigu atau belum lengkap. Mohon lengkapi aktor, aktivitas, dan alur percabangannya.')),
+                        'references' => array_map(fn (array $reference) => [
+                            'citation' => $reference['citation'],
+                            'score' => $reference['score'],
+                        ], $references),
+                        'attempts' => $attempt,
+                        'usage' => $response->json('usageMetadata'),
+                    ];
+                }
 
                 if (!is_array($decoded) || !isset($decoded['nodes'])) {
                     continue;
@@ -2286,6 +2395,8 @@ PROMPT;
                             'citation' => $reference['citation'],
                             'score' => $reference['score'],
                         ], $references),
+                        'attempts' => $attempt,
+                        'usage' => $response->json('usageMetadata'),
                     ];
                 }
 
@@ -2348,7 +2459,7 @@ Keluarkan HANYA JSON valid dengan format:
 }
 PROMPT;
 
-            $response = Http::timeout(25)->post("https://generativelanguage.googleapis.com/v1beta/models/" . config('services.gemini.model', 'gemini-3.6-flash') . ":generateContent?key={$apiKey}", [
+            $response = Http::timeout(30)->post("https://generativelanguage.googleapis.com/v1beta/models/" . config('services.gemini.model', 'gemini-3.6-flash') . ":generateContent?key={$apiKey}", [
                 'contents' => [
                     [
                         'parts' => [
@@ -2459,6 +2570,7 @@ PROMPT;
 
                 $decoded['status'] = 'success';
                 $decoded['revised_data'] = $decoded['revised_data'] ?? null;
+                $decoded['usage'] = $response->json('usageMetadata');
 
                 return $decoded;
             }
