@@ -69,13 +69,13 @@ Lima lapisan pengamanan ADAPt dirancang sebagai berikut:
 
 Penting untuk membedakan fitur yang telah tersedia dalam kode, fitur yang masih perlu diuji, dan fitur yang baru direncanakan.
 
-| Lapisan | Komponen ADAPt | Status yang perlu dicatat |
+| Lapisan | Komponen ADAPt | Status implementasi aktual di kode |
 |---|---|---|
-| Lapis 1 | Validasi masukan | Sesuaikan dengan validasi input yang benar-benar terdapat pada kode |
-| Lapis 2 | System prompt dan instruksi model | Tersedia pada alur pemanggilan AI; isi dan efektivitasnya perlu dievaluasi |
-| Lapis 3 | `UmlReferenceService` dan `UmlValidatorService` | Komponen internal PHP; bukan otomatis tool calling model |
-| Lapis 4 | Validasi struktur keluaran dan pengamanan XML | Verifikasi implementasi sanitasi pada seluruh jalur keluaran |
-| Lapis 5 | Pratinjau dan persetujuan pengguna | Cantumkan sebagai implementasi hanya jika alur UI dan konfirmasi sudah tersedia |
+| Lapis 1 | `GuardrailService::inspectInput()` di `GeneratorController` & `AuditorController` | **Aktif:** validasi panjang/tipe file + penyaringan tag `<script>`, skrip inline, dan pola prompt injection eksplisit dengan pesan `[GUARDRAIL_L1]` |
+| Lapis 2 | System prompt dan instruksi model di `AiService` | **Aktif** pada alur pemanggilan Gemini (`callGeminiText` & `callGeminiVision`); memisahkan konteks RAG sebagai data tidak tepercaya |
+| Lapis 3 | `RagRetriever`, `UmlReferenceService`, dan `UmlValidatorService` | **Aktif** sebagai komponen internal PHP (*read-only* pada RAG DB dan validasi graf di memori, bukan tool calling bebas model) |
+| Lapis 4 | `GuardrailService::sanitizeText()`, `AiService::sanitizeDiagramData()`, `GraphLayoutService`, `DrawioXmlService`, dan `UmlValidatorService` | **Aktif:** membersihkan blok `<script>`/`<style>` & HTML tags, escaping SVG (`htmlspecialchars`), escaping XML (`DOMDocument`), serta menampilkan error/status `failed` secara transparan di UI |
+| Lapis 5 | Banner transparansi AI (`layouts/app.blade.php`) & modal konfirmasi ekspor (`generator.blade.php`, `auditor.blade.php`) | **Aktif:** pratinjau SVG dan dialog konfirmasi persetujuan pengguna sebelum mengunduh berkas `.drawio` |
 
 ### 1.3 Transparansi Ketika Guardrails Aktif
 

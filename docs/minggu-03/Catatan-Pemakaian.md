@@ -27,6 +27,8 @@ Pagu Anggaran Semester: Rp 50.000,00.
 | **M11** | 10/11/2026 | Orkestrasi multi-step loop, state DB, tracing & inspeksi | Gemini 1.5 Flash | 28.400 | 7.800 | Rp 142,00 | Rp 570,50 |
 | **M12** | 17/11/2026 | Telaah arsitektur ASDOS-AI & analisis model routing | *Tidak ada API (Diskusi Kelas)* | 0 | 0 | Rp 0,00 | Rp 570,50 |
 | **M13** | 24/11/2026 | Uji penetrasi prompt injection & 5-layer guardrails | Gemini 1.5 Flash | 21.600 | 5.400 | Rp 104,00 | Rp 674,50 |
+| **M14** | 29/11/2026 | Evaluasi sistematis 14 kasus uji (×2 pengulangan) & cek API endpoint (`403` billing) | Parser Deterministik Lokal PHP (tanpa tagihan token API) | 0 | 0 | Rp 0,00 | Rp 674,50 |
+| **M15** | 29/11/2026 | Kajian risiko, audit riwayat Git kredensial, & kajian bias 3 pintu | Lokal PHP & Git (tanpa API) | 0 | 0 | Rp 0,00 | Rp 674,50 |
 
 **Catatan verifikasi RAG:** Baris M07 dan M09 masih memuat catatan penggunaan `text-embedding-004` dan angka token/biaya dari pencatatan sebelumnya. Repository tidak menyediakan bukti log/provider atau artefak eksperimen untuk memverifikasi pemanggilan dan angka tersebut, dan kode aplikasi tidak menunjukkan integrasi embedding. Perlakukan angka M07/M09 sebagai catatan yang belum terverifikasi, bukan pemakaian API ADAPt yang terkonfirmasi. Jangan gunakan total kumulatif sebagai biaya aktual sebelum catatan tersebut dicocokkan dengan bukti penggunaan.
 

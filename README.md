@@ -157,11 +157,11 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 - **Model AI:** 
   - **Google Gemini 3.6 Flash (`gemini-3.6-flash`)** via Google AI Studio / Gemini REST API (untuk Text-to-Diagram Generator dan Multimodal Vision Auditor; dapat diubah melalui `GEMINI_MODEL`).
   - **Smart Deterministic NLP & Rule-Based Parser** di backend PHP (sebagai *fallback engine* lokal tanpa ketergantungan API).
-  - **Embedding/vector search:** Gemini Embedding (`gemini-embedding-001`) dengan cosine similarity pada SQLite; digunakan untuk mengambil rujukan pada jalur Auditor.
+  - **Embedding/vector search:** Gemini Embedding (`gemini-embedding-001`) dengan cosine similarity pada MySQL (`adapt_db`) atau SQLite; digunakan untuk mengambil rujukan pada jalur Generator & Auditor.
 - **Frontend & Styling:** Blade Templating, Tailwind CSS v4, dan Axios HTTP Client.
 - **Graph Layout Engine:** Algoritma penataan graf berarah hierarkis (Dagre) untuk penempatan koordinat 2D node dan edge.
 - **Format Keluaran Diagram:** XML diagrams.net (`.drawio`) berstandar `mxGraphModel` serta pratinjau visual SVG.
-- **Validasi & Verifikasi:** `UmlValidatorService`, sanitasi PHP deterministik, parser XML, dan heuristik verba aktif sesuai konvensi ADAPT.
+- **Validasi & Keamanan:** `GuardrailService` (Lapis 1 input gateway `[GUARDRAIL_L1]` & Lapis 4 sanitasi output), `UmlValidatorService`, parser XML, dan konfirmasi ekspor *Human-in-the-Loop*.
 
 ### Referensi Utama
 
@@ -174,10 +174,10 @@ ADAPt menggunakan pendekatan gabungan antara Generative AI dan pemrosesan determ
 ## 7. Persyaratan dan Instalasi
 
 ### Persyaratan Lingkungan
-- **PHP:** Versi 8.2 atau lebih baru (ekstensi wajib: `php-sqlite3`, `php-mbstring`, `php-xml`, `php-curl`).
+- **PHP:** Versi 8.2 atau lebih baru (ekstensi wajib: `pdo_mysql`, `php-sqlite3` untuk pengujian, `php-mbstring`, `php-xml`, `php-curl`).
 - **Composer:** Versi 2.5 atau lebih baru.
 - **Node.js & NPM:** Node.js v18+ dan NPM v9+.
-- **Database:** SQLite (otomatis dibuat pada `database/database.sqlite`).
+- **Database:** MySQL (`adapt_db`) untuk aplikasi utama, dan SQLite (`:memory:`) untuk pengujian otomatis PHPUnit.
 - **API Key:** Gemini API Key opsional untuk inferensi model; diperlukan untuk embedding dan jalur RAG. Tanpa key, aplikasi memakai fallback deterministik lokal.
 
 ### Konfigurasi API Key

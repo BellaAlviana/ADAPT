@@ -3,13 +3,12 @@
 **Nama**: Bella Alviana
 **NIM**: 10241015
 **Program studi**: Sistem Informasi
-**Kode peserta K**: -
+**Kode peserta K**: Dibebaskan (ketentuan kelas membebaskan penentuan K; lingkup dokumen, tool, dan kasus uji disesuaikan langsung dengan kebutuhan proyek ADAPt)
 
 ## Angka Lingkup Saya
 **Catatan:** ADAPt dirancang memiliki dua fungsi utama, yaitu pembuatan
 diagram dari narasi dan audit diagram dari gambar serta skenario.
-Kewajiban mode output tambahan perlu disesuaikan dengan paritas K dan
-ketentuan kelas.
+Karena kode peserta K dibebaskan, jumlah dokumen rujukan, kasus uji (14 kasus pada Minggu 14), dan mode output ditetapkan langsung sesuai kebutuhan fungsional ADAPt tanpa terikat rumus K.
 
 ## 1. Persoalan
 
