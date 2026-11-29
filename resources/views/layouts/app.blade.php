@@ -94,24 +94,30 @@
 
             <!-- Page Main Content -->
             <main class="page-content">
-                @if (session('info'))
+                @php
+                    $flashInfo = $info ?? session('info');
+                    $flashWarning = $warning ?? session('warning');
+                    $flashError = $error ?? session('error');
+                @endphp
+
+                @if ($flashInfo)
                     <div class="alert alert-info">
                         <span class="alert-icon">✓</span>
-                        <div>{{ session('info') }}</div>
+                        <div>{{ $flashInfo }}</div>
                     </div>
                 @endif
 
-                @if (session('warning'))
+                @if ($flashWarning)
                     <div class="alert alert-warning">
                         <span class="alert-icon">!</span>
-                        <div>{{ session('warning') }}</div>
+                        <div>{{ $flashWarning }}</div>
                     </div>
                 @endif
 
-                @if (session('error'))
+                @if ($flashError)
                     <div class="alert alert-error">
                         <span class="alert-icon">✕</span>
-                        <div>{{ session('error') }}</div>
+                        <div>{{ $flashError }}</div>
                     </div>
                 @endif
 

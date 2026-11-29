@@ -62,32 +62,77 @@
 
         <!-- Result Section (If generated) -->
         @if (isset($currentResult) && $currentResult)
+        @php
+            $valErrors = $validation['errors'] ?? ($currentResult->validation_notes['errors'] ?? []);
+            $valWarnings = $validation['warnings'] ?? ($currentResult->validation_notes['warnings'] ?? []);
+            $isSuccess = $currentResult->status === 'success';
+            $nodes = $currentResult->diagram_data['nodes'] ?? [];
+            $partitions = $currentResult->diagram_data['partitions'] ?? [];
+            $decisionCount = count(array_filter($nodes, fn ($n) => ($n['type'] ?? '') === 'decision'));
+            $actionCount = count(array_filter($nodes, fn ($n) => ($n['type'] ?? '') === 'activity'));
+            $execTrace = $currentResult->validation_notes['execution_trace'] ?? [];
+        @endphp
         <section class="result-block">
             <div class="result-box">
                 <div class="result-top-bar">
                     <div>
-                        <div class="status-chip chip-success">✓ Draf Selesai & Lolos Validasi</div>
+                        @if ($isSuccess)
+                            <div class="status-chip chip-success">✓ Draf Selesai & Lolos Validasi</div>
+                        @else
+                            <div class="status-chip chip-error">! Status: {{ strtoupper($currentResult->status) }} — Perlu Pemeriksaan</div>
+                        @endif
                         <h2 class="serif-card-title">Hasil Perancangan Activity Diagram</h2>
                     </div>
 
+                    @if (!empty($currentResult->xml_content))
                     <div class="result-btn-wrap">
-                        <a href="{{ route('generator.download', $currentResult->id) }}" class="pill-btn-action btn-sage">
+                        <a
+                            href="{{ route('generator.download', $currentResult->id) }}"
+                            class="pill-btn-action btn-sage"
+                            onclick="return openHitlExportModal(event, this.href, {
+                                filename: 'adapt_activity_diagram_{{ $currentResult->id }}.drawio',
+                                partitions: {{ count($partitions) }},
+                                actions: {{ $actionCount }},
+                                decisions: {{ $decisionCount }},
+                                valid: {{ $isSuccess ? 'true' : 'false' }}
+                            });"
+                        >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             <span>Unduh Berkas Draw.io (.drawio)</span>
                         </a>
                     </div>
+                    @endif
                 </div>
 
-                @if (!empty($currentResult->validation_notes['rag_references']))
-                <section class="card-sage-form" aria-labelledby="generator-rag-references-title">
-                    <h3 id="generator-rag-references-title" class="serif-card-title">Rujukan yang digunakan</h3>
-                    <p class="page-subtitle">Konteks dokumen yang diambil untuk membantu menyusun diagram. Periksa kembali kecocokannya dengan narasi.</p>
-                    <ul>
-                        @foreach ($currentResult->validation_notes['rag_references'] as $reference)
-                        <li>{{ $reference['citation'] ?? 'Sumber tidak diketahui' }}</li>
-                        @endforeach
-                    </ul>
-                </section>
+                @if (!empty($valErrors) || !empty($valWarnings))
+                <div class="validation-panel">
+                    @if (!empty($valErrors))
+                        <div class="alert alert-error" style="margin-bottom: 12px;">
+                            <span class="alert-icon">✕</span>
+                            <div>
+                                <strong>Kesalahan Validasi UML/XML [GUARDRAIL_L4]:</strong>
+                                <ul class="error-list">
+                                    @foreach ($valErrors as $err)
+                                        <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
+                    @if (!empty($valWarnings))
+                        <div class="alert alert-warning" style="margin-bottom: 12px;">
+                            <span class="alert-icon">!</span>
+                            <div>
+                                <strong>Catatan Peringatan UML ({{ count($valWarnings) }}):</strong>
+                                <ul class="error-list">
+                                    @foreach ($valWarnings as $warn)
+                                        <li>{{ $warn }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
+                </div>
                 @endif
 
                 <!-- Canvas Preview with Zoom & Pan Controls -->
@@ -134,8 +179,47 @@
                         <textarea id="xml-code-block" readonly rows="8">{{ $currentResult->xml_content }}</textarea>
                     </div>
                 </details>
+
+                @if (!empty($currentResult->validation_notes['rag_references']))
+                <details class="code-accordion" style="margin-top: 12px;">
+                    <summary class="accordion-head" id="generator-rag-references-title">
+                        <span>Rujukan yang digunakan</span>
+                        <span class="accordion-btn">{{ count($currentResult->validation_notes['rag_references']) }} Sumber</span>
+                    </summary>
+                    <div class="accordion-content">
+                        <ul class="trace-list">
+                            @foreach ($currentResult->validation_notes['rag_references'] as $reference)
+                            <li>{{ $reference['citation'] ?? 'Sumber tidak diketahui' }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </details>
+                @endif
             </div>
         </section>
+
+        <!-- Human-in-the-Loop Export Confirmation Modal -->
+        <div id="hitl-export-modal" class="hitl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hitl-modal-title" hidden>
+            <div class="hitl-modal">
+                <h3 id="hitl-modal-title" class="serif-card-title">Konfirmasi Ekspor &amp; Persetujuan Diagram</h3>
+                <p class="hitl-modal-desc">Pastikan Anda telah meninjau pratinjau visual dan urutan alur proses sebelum mengunduh berkas.</p>
+                <ul class="hitl-summary-list">
+                    <li><strong>Nama Berkas:</strong> <span id="hitl-filename">-</span></li>
+                    <li><strong>Jumlah Swimlane:</strong> <span id="hitl-partitions">0</span></li>
+                    <li><strong>Jumlah Action Node:</strong> <span id="hitl-actions">0</span></li>
+                    <li><strong>Jumlah Decision Node:</strong> <span id="hitl-decisions">0</span></li>
+                    <li><strong>Status Validasi UML:</strong> <span id="hitl-valid">-</span></li>
+                </ul>
+                <div class="alert alert-warning" style="margin: 14px 0;">
+                    <span class="alert-icon">!</span>
+                    <div>Validasi struktural ADAPt tidak menjamin seluruh logika domain tugas Anda sudah benar. Tanggung jawab persetujuan akhir berada pada pengguna.</div>
+                </div>
+                <div class="hitl-modal-actions">
+                    <button type="button" class="pill-btn-outline" onclick="closeHitlExportModal()">Batal &amp; Periksa Ulang</button>
+                    <a id="hitl-confirm-link" href="#" class="pill-btn-action btn-sage" onclick="closeHitlExportModal()">Setujui &amp; Unduh (.drawio)</a>
+                </div>
+            </div>
+        </div>
         @endif
     </div>
 
@@ -153,7 +237,7 @@ function loadSample(type) {
     } else if (type === 2) {
         textarea.value = "Petugas memvalidasi tiket masuk. Setelah tiket dinyatakan valid, sistem secara bersamaan mencatat waktu kedatangan pengunjung dan memperbarui log kunjungan. Setelah kedua proses tersebut selesai, sistem mempersilakan pengunjung masuk.";
     } else if (type === 3) {
-        textarea.value = "Pengguna menekan tombol submit lalu sistem memproses data. Jika server merespons, alur berlanjut.";
+        textarea.value = "Proses dijalankan untuk data tersebut apabila kondisi terpenuhi sesuai kebutuhan tanpa keterangan pelaku dan cabang gagal.";
     }
     updateCharCount();
 }
@@ -174,6 +258,25 @@ function copyXml() {
             alert('Kode XML Draw.io berhasil disalin ke clipboard!');
         });
     }
+}
+
+function openHitlExportModal(event, url, meta) {
+    const modal = document.getElementById('hitl-export-modal');
+    if (!modal) return true;
+    event.preventDefault();
+    document.getElementById('hitl-filename').textContent = meta.filename || '-';
+    document.getElementById('hitl-partitions').textContent = meta.partitions ?? 0;
+    document.getElementById('hitl-actions').textContent = meta.actions ?? 0;
+    document.getElementById('hitl-decisions').textContent = meta.decisions ?? 0;
+    document.getElementById('hitl-valid').textContent = meta.valid ? 'Lolos Validasi UML & XML' : 'Ada Catatan / Kesalahan Validasi';
+    document.getElementById('hitl-confirm-link').setAttribute('href', url);
+    modal.hidden = false;
+    return false;
+}
+
+function closeHitlExportModal() {
+    const modal = document.getElementById('hitl-export-modal');
+    if (modal) modal.hidden = true;
 }
 
 // Diagram Zoom & Pan Engine

@@ -22,7 +22,6 @@
                     <div class="form-group-custom">
                         <div class="form-label-row">
                             <label for="diagram" class="custom-label">
-                                <span class=>
                                 Gambar Activity Diagram
                             </label>
                         </div>
@@ -57,7 +56,6 @@
                     <div class="form-group-custom">
                         <div class="form-label-row">
                             <label for="narrative" class="custom-label">
-                                <span class=>
                                 Narasi Proses 
                             </label>
                             <span class="char-hint">Min. 15 karakter</span>
@@ -102,8 +100,24 @@
                     </div>
 
                     @if (!empty($currentAudit->revised_xml_content))
+                    @php
+                        $revNodes = $currentAudit->revised_diagram_data['nodes'] ?? [];
+                        $revParts = $currentAudit->revised_diagram_data['partitions'] ?? [];
+                        $revActions = count(array_filter($revNodes, fn ($n) => ($n['type'] ?? '') === 'activity'));
+                        $revDecisions = count(array_filter($revNodes, fn ($n) => ($n['type'] ?? '') === 'decision'));
+                    @endphp
                     <div class="result-btn-wrap">
-                        <a href="{{ route('auditor.download', $currentAudit->id) }}" class="pill-btn-action btn-terracotta">
+                        <a
+                            href="{{ route('auditor.download', $currentAudit->id) }}"
+                            class="pill-btn-action btn-terracotta"
+                            onclick="return openAuditHitlModal(event, this.href, {
+                                filename: 'adapt_audited_revisi_{{ $currentAudit->id }}.drawio',
+                                partitions: {{ count($revParts) }},
+                                actions: {{ $revActions }},
+                                decisions: {{ $revDecisions }},
+                                findings: {{ count($currentAudit->findings ?? []) }}
+                            });"
+                        >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             <span>Unduh XML</span>
                         </a>
@@ -192,6 +206,28 @@
                 @endif
             </div>
         </section>
+
+        <!-- Human-in-the-Loop Export Confirmation Modal -->
+        <div id="audit-hitl-modal" class="hitl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="audit-hitl-title" hidden>
+            <div class="hitl-modal">
+                <h3 id="audit-hitl-title" class="serif-card-title">Konfirmasi Ekspor Diagram Revisi Audit</h3>
+                <p class="hitl-modal-desc">Temuan audit dan diagram revisi merupakan rekomendasi bantu AI. Pastikan Anda telah memverifikasi temuan terhadap narasi proses Anda.</p>
+                <ul class="hitl-summary-list">
+                    <li><strong>Nama Berkas:</strong> <span id="audit-hitl-filename">-</span></li>
+                    <li><strong>Jumlah Temuan Audit:</strong> <span id="audit-hitl-findings">0</span></li>
+                    <li><strong>Jumlah Swimlane:</strong> <span id="audit-hitl-partitions">0</span></li>
+                    <li><strong>Jumlah Action / Decision Node:</strong> <span id="audit-hitl-nodes">0</span></li>
+                </ul>
+                <div class="alert alert-warning" style="margin: 14px 0;">
+                    <span class="alert-icon">!</span>
+                    <div>Hasil audit dan revisi ADAPt bukan keputusan penilaian final. Pengguna tetap bertanggung jawab meninjau kesesuaiannya.</div>
+                </div>
+                <div class="hitl-modal-actions">
+                    <button type="button" class="pill-btn-outline" onclick="closeAuditHitlModal()">Batal &amp; Tinjau Ulang</button>
+                    <a id="audit-hitl-confirm-link" href="#" class="pill-btn-action btn-terracotta" onclick="closeAuditHitlModal()">Setujui &amp; Unduh XML</a>
+                </div>
+            </div>
+        </div>
         @endif
     </div>
 
@@ -205,6 +241,24 @@ function loadAuditSample(type) {
     } else if (type === 2) {
         textarea.value = "Petugas memvalidasi tiket masuk. Setelah tiket dinyatakan valid, sistem secara bersamaan mencatat waktu kedatangan pengunjung dan memperbarui log kunjungan. Setelah kedua proses selesai, pengunjung dipersilakan masuk.";
     }
+}
+
+function openAuditHitlModal(event, url, meta) {
+    const modal = document.getElementById('audit-hitl-modal');
+    if (!modal) return true;
+    event.preventDefault();
+    document.getElementById('audit-hitl-filename').textContent = meta.filename || '-';
+    document.getElementById('audit-hitl-findings').textContent = meta.findings ?? 0;
+    document.getElementById('audit-hitl-partitions').textContent = meta.partitions ?? 0;
+    document.getElementById('audit-hitl-nodes').textContent = `${meta.actions ?? 0} aksi / ${meta.decisions ?? 0} decision`;
+    document.getElementById('audit-hitl-confirm-link').setAttribute('href', url);
+    modal.hidden = false;
+    return false;
+}
+
+function closeAuditHitlModal() {
+    const modal = document.getElementById('audit-hitl-modal');
+    if (modal) modal.hidden = true;
 }
 
 function previewUploadImage(event) {
