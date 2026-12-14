@@ -224,9 +224,10 @@ Generator tetap menjalankan validator struktur setelah model menghasilkan diagra
    composer install
    ```
 3. **Inisialisasi Konfigurasi & Database:**
+   Salin `.env.example` menjadi `.env`, isi `GEMINI_API_KEY` dan konfigurasi database (`adapt_db` untuk MySQL sesuai lingkungan pengembangan, atau `DB_CONNECTION=sqlite` jika ingin memakai SQLite bawaan `.env.example`), lalu jalankan migrasi:
    ```bash
+   cp .env.example .env
    php artisan key:generate
-   touch database/database.sqlite
    php artisan migrate
    ```
 4. **Instalasi Dependensi Frontend & Kompilasi Aset:**
@@ -294,7 +295,7 @@ ADAPt menerapkan pengamanan berlapis melalui:
 
 ## 11. Status Pengembangan
 
-Seluruh komponen fungsional inti dan modul perkuliahan (Minggu 1 s.d. Minggu 13) telah diimplementasikan, diverifikasi, dan diuji secara komprehensif:
+Seluruh komponen fungsional inti dan artefak mata kuliah (Minggu 1 s.d. Minggu 16) telah diimplementasikan, dievaluasi, dan didokumentasikan:
 
 | Fitur / Komponen | Status | Catatan & Bukti Implementasi |
 |---|:---:|---|
@@ -302,7 +303,7 @@ Seluruh komponen fungsional inti dan modul perkuliahan (Minggu 1 s.d. Minggu 13)
 | **Auditor (Multimodal Vision)** | **Selesai** | Memeriksa gambar diagram terhadap narasi acuan menggunakan Gemini 3.6 Flash Vision dan audit berbasis sumber, menghasilkan temuan audit (*findings*) beserta rekomendasi perbaikan. |
 | **Validasi Graf Topologi** | **Selesai** | Terpasang pada `UmlValidatorService.php` (mengecek keabsahan Initial Node, Activity Final Node, node terisolasi, guard condition pada Decision Node, serta sinkronisasi Fork/Join). |
 | **Pembentukan XML diagrams.net** | **Selesai** | Terpasang pada `DrawioXmlService.php` dan `GraphLayoutService.php` menggunakan kalkulasi koordinat visual Dagre; berkas XML valid dan dapat langsung dibuka di diagrams.net. |
-| **Grounding Referensi** | **Tersedia setelah indeks sumber dibuat** | `UmlReferenceService.php` tetap menyediakan katalog aturan lokal; Generator dan Auditor mengambil chunk dokumen terindeks melalui Gemini Embedding dan cosine similarity SQLite. Dokumen memerlukan ekstraksi dan pengindeksan lokal. |
+| **Grounding Referensi** | **Selesai & Terindeks** | `UmlReferenceService.php` menyediakan katalog aturan lokal; Generator dan Auditor mengambil chunk dokumen terindeks (`116` chunk dari 3 sumber pada MySQL `adapt_db` / SQLite) melalui `gemini-embedding-001` dan *cosine similarity*. |
 | **Agentic Workflow** | **Selesai** | Terdokumentasi pada `analisis-workflow-vs-agen.md` dengan *Hybrid Architecture* (pipeline workflow linier dipadukan dengan siklus ReAct terkendali `max_steps = 3` saat validator menemukan pelanggaran graf). |
 | **Guardrails & Keamanan** | **Selesai** | Terdokumentasi pada `guardrails.md` dengan 5 lapis pengamanan aktif: Input Regex Gateway, Prompt XML Boundary, Tool Directory Jail, Output XSS Sanitization, dan Human-in-the-Loop Preview Modal. |
 

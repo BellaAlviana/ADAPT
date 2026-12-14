@@ -12,8 +12,9 @@
 - Ketepatan struktur diagram, validitas sintaks UML (`UmlValidatorService`), validitas berkas `.drawio` XML (`DrawioXmlService::isValidXml`), kepatuhan penolakan guardrails (`GuardrailService`), serta konsistensi antar-percobaan (*variance*) pada **14 kasus uji** ([set-uji.md](file:///d:/ADAPT/docs/minggu-14/set-uji.md)) yang dijalankan langsung pada jalur deterministik & guardrails backend ADAPt.
 - Perilaku *abstention* jalur Auditor ketika kunci API Gemini atau korpus RAG belum tersedia.
 
-**Yang TIDAK diukur laporan ini, dan mengapa:**
-- Performa langsung *live inference* Gemini LLM (`gemini-3.6-flash`) dan skor *retrieval* live `gemini-embedding-001` di database MySQL (`adapt_db`) **belum dapat diukur pada sesi pengujian ini**, karena proyek Google Cloud yang terhubung pada `GEMINI_API_KEY` di `.env` mengembalikan `HTTP 403 PERMISSION_DENIED` (*"The Gemini API free tier is not available for this project"*). Jalur Gemini & RAG diverifikasi secara terpisah melalui 9 pengujian otomatis dengan `Http::fake` pada `tests/Feature/RagAuditTest.php`.
+**Yang TIDAK diukur dalam tabel 14 kasus ini, dan mengapa:**
+- Performa langsung *live inference* Gemini LLM (`gemini-3.6-flash`) dan skor *retrieval* live `gemini-embedding-001` di database MySQL (`adapt_db`) **belum diukur dalam 14 angka metrik pada sesi baseline 29 November 2026**, karena proyek Google Cloud yang terhubung pada `GEMINI_API_KEY` di `.env` saat itu mengembalikan `HTTP 403 PERMISSION_DENIED` (*"The Gemini API free tier is not available for this project"*). Jalur Gemini & RAG pada suite uji otomatis diverifikasi melalui 9 pengujian di `tests/Feature/RagAuditTest.php` menggunakan `Http::fake`.
+- **Pembaruan pasca-evaluasi (30 Nov – 14 Des 2026):** Setelah `GEMINI_API_KEY` dan `GEMINI_MODEL=gemini-3.6-flash` diperbarui, 3 dokumen sumber RAG (`Modul_ajar_Activity_Diagram.txt`, `Modul_ajar_Activity_Diagram_2.txt`, `OMG_UML_2.5.1.txt`) telah berhasil diindeks ke MySQL (`116` chunk) dan jalur *live* `RagRetriever` serta `needs_clarification` telah teruji berjalan; namun tabel kuantitatif 14 kasus di bawah tetap dipertahankan sebagai *baseline* deterministik yang sepenuhnya *reproducible* (0 *variance*).
 - Kalibrasi *LLM-as-a-judge* tidak dipakai karena seluruh 14 kasus dinilai langsung secara manual dan deterministik oleh pengembang.
 
 **Pengguna sasaran produk ini:**
@@ -135,7 +136,7 @@ Diurutkan menurut dampak terbesar berdasarkan bukti set uji:
 |---|---|---|---|---|
 | 1 | **Deteksi ambiguitas cabang tunggal + deteksi bahasa** sebelum masuk ke parser (`needs_clarification`) | Kasus UJI-13 menghasilkan `Mengalur Berlanjut` dan UJI-09 menghasilkan `Mencustomer` | Menutup 2 dari 6 kegagalan semantik sekaligus (+14,3% kelulusan penuh) | Rendah (penambahan aturan pengecekan ringan di `AiService`) |
 | 2 | **Perbaikan ekstraksi aktor agar mengabaikan frasa preposisi tempat (`di ...`) dan kata keterangan (`secara ...`)** | Kasus UJI-03 (`Sistem Secara`), UJI-05 (`Loket Pendaftaran`), UJI-08 (`Lengan Robot Di`) | Menghilangkan *noise* swimlane pada 3 kasus (+21,4% kelulusan penuh) | Sedang (perlu uji regresi seluruh suite `AdaptTest` agar aktor sah tidak hilang) |
-| 3 | **Aktivasi billing/API key Gemini yang aktif & menjalankan `php artisan rag:index` ke MySQL** | Pengujian RAG live ke MySQL saat ini tertahan `HTTP 403 PERMISSION_DENIED` dan tabel `rag_chunks` masih `0` baris | Mengaktifkan jalur Multimodal Vision Auditor & sitasi chunk nyata di web | Bergantung kuota/billing Google AI Studio atau gateway kampus |
+| 3 | **Aktivasi API key Gemini yang aktif & menjalankan `php artisan rag:index` ke MySQL** | Pada snapshot 29 November pengujian live tertahan `HTTP 403 PERMISSION_DENIED` dan tabel `rag_chunks` masih `0` baris *(telah ditindaklanjuti 30 November: 3 sumber = 116 chunk terindeks ke MySQL)* | Mengaktifkan jalur Multimodal Vision Auditor & sitasi chunk nyata di web | Bergantung kuota gratis (`20 RPD` / limit harian) atau billing Google AI Studio |
 
 ---
 

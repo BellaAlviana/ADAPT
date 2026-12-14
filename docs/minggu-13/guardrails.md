@@ -75,7 +75,7 @@ Penting untuk membedakan fitur yang telah tersedia dalam kode, fitur yang masih 
 | Lapis 2 | System prompt dan instruksi model di `AiService` | **Aktif** pada alur pemanggilan Gemini (`callGeminiText` & `callGeminiVision`); memisahkan konteks RAG sebagai data tidak tepercaya |
 | Lapis 3 | `RagRetriever`, `UmlReferenceService`, dan `UmlValidatorService` | **Aktif** sebagai komponen internal PHP (*read-only* pada RAG DB dan validasi graf di memori, bukan tool calling bebas model) |
 | Lapis 4 | `GuardrailService::sanitizeText()`, `AiService::sanitizeDiagramData()`, `GraphLayoutService`, `DrawioXmlService`, dan `UmlValidatorService` | **Aktif:** membersihkan blok `<script>`/`<style>` & HTML tags, escaping SVG (`htmlspecialchars`), escaping XML (`DOMDocument`), serta menampilkan error/status `failed` secara transparan di UI |
-| Lapis 5 | Banner transparansi AI (`layouts/app.blade.php`) & modal konfirmasi ekspor (`generator.blade.php`, `auditor.blade.php`) | **Aktif:** pratinjau SVG dan dialog konfirmasi persetujuan pengguna sebelum mengunduh berkas `.drawio` |
+| Lapis 5 | Modal konfirmasi ekspor (`#hitl-export-modal` di `generator.blade.php`, `#audit-hitl-modal` di `auditor.blade.php`), status validasi, & akordeon rujukan RAG | **Aktif:** pratinjau SVG, daftar rujukan RAG, dan dialog konfirmasi persetujuan pengguna beserta peringatan keterbatasan AI sebelum mengunduh berkas `.drawio` |
 
 ### 1.3 Transparansi Ketika Guardrails Aktif
 

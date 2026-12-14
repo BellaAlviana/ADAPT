@@ -3,8 +3,8 @@
 **Mata Kuliah: Kapita Selekta: AI Engineering**  
 **Mahasiswa: Bella Alviana | NIM: 10241015**  
 **Produk: ADAPT (Activity Diagram Analysis & Processing Tool)**  
-**Model Utama: Google Gemini 1.5 Flash (`gemini-1.5-flash`)**  
-**Model Pendukung:** Google Gemini 1.5 Pro (`gemini-1.5-pro`, untuk uji perbandingan penalaran). Penggunaan model embedding untuk grounding RAG belum terverifikasi sebagai pemanggilan dari aplikasi ADAPt.
+**Model Utama: Google Gemini 3.6 Flash (`gemini-3.6-flash`, pada seri awal M01–M13 tercatat memakai model Flash / acuan tarif `gemini-1.5-flash`)**  
+**Model Pendukung:** Google Gemini 1.5 Pro (`gemini-1.5-pro`, untuk uji perbandingan penalaran M03) dan `gemini-embedding-001` (terintegrasi di kode RAG ADAPt mulai implementasi RAG & diindeks pada 30 November 2026).
 Tarif Resmi Gemini 1.5 Flash: Input USD 0.075 / 1M token (~Rp 1,20 / 1K token); Output USD 0.30 / 1M token (~Rp 4,80 / 1K token). Asumsi kurs: USD 1 = Rp 16.000.  
 Pagu Anggaran Semester: Rp 50.000,00.
 
@@ -29,8 +29,9 @@ Pagu Anggaran Semester: Rp 50.000,00.
 | **M13** | 24/11/2026 | Uji penetrasi prompt injection & 5-layer guardrails | Gemini 1.5 Flash | 21.600 | 5.400 | Rp 104,00 | Rp 674,50 |
 | **M14** | 29/11/2026 | Evaluasi sistematis 14 kasus uji (×2 pengulangan) & cek API endpoint (`403` billing) | Parser Deterministik Lokal PHP (tanpa tagihan token API) | 0 | 0 | Rp 0,00 | Rp 674,50 |
 | **M15** | 29/11/2026 | Kajian risiko, audit riwayat Git kredensial, & kajian bias 3 pintu | Lokal PHP & Git (tanpa API) | 0 | 0 | Rp 0,00 | Rp 674,50 |
+| **M16** | 30/11–14/12/2026 | Pengindeksan 3 sumber RAG (116 chunk ke MySQL `adapt_db`), uji klarifikasi live, & finalisasi portofolio UAS | `gemini-embedding-001` & `gemini-3.6-flash` (Free tier / kuota gratis) | *Tidak tercatat penuh (free tier & kena limit 429)* | *Tidak tercatat penuh* | Rp 0,00 *(kuota gratis)* | Rp 674,50 |
 
-**Catatan verifikasi RAG:** Baris M07 dan M09 masih memuat catatan penggunaan `text-embedding-004` dan angka token/biaya dari pencatatan sebelumnya. Repository tidak menyediakan bukti log/provider atau artefak eksperimen untuk memverifikasi pemanggilan dan angka tersebut, dan kode aplikasi tidak menunjukkan integrasi embedding. Perlakukan angka M07/M09 sebagai catatan yang belum terverifikasi, bukan pemakaian API ADAPt yang terkonfirmasi. Jangan gunakan total kumulatif sebagai biaya aktual sebelum catatan tersebut dicocokkan dengan bukti penggunaan.
+**Catatan verifikasi RAG:** Baris M07 dan M09 masih memuat catatan perkiraan penggunaan `text-embedding-004` dan angka token/biaya historis dari eksperimen awal sebelum integrasi database selesai (tidak tersedia log provider M07/M09 sehingga tetap diperlakukan sebagai estimasi lama). Pada implementasi final di kode aplikasi (`GeminiEmbeddingService`, `RagIndexerService`, `RagRetriever`), pipeline RAG telah aktif menggunakan `gemini-embedding-001` dan berhasil mengindeks 3 dokumen (116 chunk) ke MySQL `adapt_db` pada 30 November 2026 menggunakan kuota gratis API Gemini. Jangan menjumlahkan perkiraan M07/M09 ke dalam tagihan berbayar tanpa bukti invoice provider.
 
 ---
 
