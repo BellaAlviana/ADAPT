@@ -14,7 +14,17 @@
 
         <!-- Form Card (Styled with Soft Sage Theme) -->
         <section class="card-sage-form">
-            <form action="{{ route('generator.generate') }}" method="POST" id="generator-form">
+            <form
+                action="{{ route('generator.generate') }}"
+                method="POST"
+                id="generator-form"
+                data-inline-loading-form
+                data-result-area="generator-result-area"
+                data-orb-id="generator-inline-orb"
+                data-error-id="generator-inline-error"
+                data-content-id="generator-result-content"
+                data-init-fn="initGeneratorView"
+            >
                 @csrf
 
                 <div class="form-group-custom">
@@ -49,8 +59,9 @@
                 </div>
 
                 <div class="form-btn-row">
-                    <button type="submit" class="pill-btn-action btn-sage">
-                        <span>Mulai Analisis</span>
+                    <button type="submit" id="generator-submit-btn" class="pill-btn-action btn-sage" data-loading-btn data-stop-label="Stop Generating">
+                        <span class="btn-stop-icon" aria-hidden="true" hidden></span>
+                        <span class="btn-label">Generate Diagram</span>
                         <span class="arrow-right">→</span>
                     </button>
                     <button type="button" class="pill-btn-outline" onclick="document.getElementById('narrative').value = ''; updateCharCount();">
@@ -59,6 +70,18 @@
                 </div>
             </form>
         </section>
+
+        <!-- Diagram Result Area (Inline Orb + Error + Generated Diagram) -->
+        <div id="generator-result-area">
+            @include('partials.ai-thinking-indicator', [
+                'id' => 'generator-inline-orb',
+                'title' => 'ADAPt sedang berpikir...',
+                'desc' => 'Sedang menganalisis narasi dan menyusun Activity Diagram Anda.',
+            ])
+
+            <div id="generator-inline-error" class="inline-result-error" role="alert" hidden></div>
+
+            <div id="generator-result-content">
 
         <!-- Result Section (If generated) -->
         @if (isset($currentResult) && $currentResult)
@@ -221,6 +244,8 @@
             </div>
         </div>
         @endif
+            </div>
+        </div>
     </div>
 
 </div>
@@ -324,9 +349,10 @@ function resetZoomToFit() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+function initGeneratorView() {
     const el = document.getElementById('narrative');
     if (el) {
+        el.removeEventListener('input', updateCharCount);
         el.addEventListener('input', updateCharCount);
         updateCharCount();
     }
@@ -372,6 +398,14 @@ document.addEventListener('DOMContentLoaded', function() {
             vp.scrollTop = scrollTop - (y - startY) * 1.3;
         });
     }
-});
+}
+
+window.initGeneratorView = initGeneratorView;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGeneratorView);
+} else {
+    initGeneratorView();
+}
 </script>
 @endsection

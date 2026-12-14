@@ -14,7 +14,18 @@
 
         <!-- Form Card (Styled with Soft Terracotta Theme) -->
         <section class="card-terracotta-form">
-            <form action="{{ route('auditor.audit') }}" method="POST" enctype="multipart/form-data">
+            <form
+                action="{{ route('auditor.audit') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                id="auditor-form"
+                data-inline-loading-form
+                data-result-area="auditor-result-area"
+                data-orb-id="auditor-inline-orb"
+                data-error-id="auditor-inline-error"
+                data-content-id="auditor-result-content"
+                data-init-fn="initAuditorView"
+            >
                 @csrf
 
                 <div class="auditor-input-grid">
@@ -81,13 +92,26 @@
                 </div>
 
                 <div class="form-btn-row">
-                    <button type="submit" class="pill-btn-action btn-terracotta">
-                        <span>Mulai Analisis</span>
+                    <button type="submit" id="auditor-submit-btn" class="pill-btn-action btn-terracotta" data-loading-btn data-stop-label="Stop Analisis">
+                        <span class="btn-stop-icon" aria-hidden="true" hidden></span>
+                        <span class="btn-label">Mulai Analisis</span>
                         <span class="arrow-right">→</span>
                     </button>
                 </div>
             </form>
         </section>
+
+        <!-- Audit Result Area (Inline Orb + Error + Audit Results) -->
+        <div id="auditor-result-area">
+            @include('partials.ai-thinking-indicator', [
+                'id' => 'auditor-inline-orb',
+                'title' => 'ADAPt sedang berpikir...',
+                'desc' => 'Sedang menganalisis diagram dan menyusun hasil pemeriksaan Anda.',
+            ])
+
+            <div id="auditor-inline-error" class="inline-result-error" role="alert" hidden></div>
+
+            <div id="auditor-result-content">
 
         <!-- Audit Results Section -->
         @if (isset($currentAudit) && $currentAudit)
@@ -229,6 +253,8 @@
             </div>
         </div>
         @endif
+            </div>
+        </div>
     </div>
 
 </div>
@@ -325,7 +351,7 @@ function resetAuditZoom() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+function initAuditorView() {
     const vp = document.getElementById('audit-svg-viewport');
     if (vp) {
         resetAuditZoom();
@@ -367,6 +393,14 @@ document.addEventListener('DOMContentLoaded', function() {
             vp.scrollTop = scrollTop - (y - startY) * 1.3;
         });
     }
-});
+}
+
+window.initAuditorView = initAuditorView;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAuditorView);
+} else {
+    initAuditorView();
+}
 </script>
 @endsection
